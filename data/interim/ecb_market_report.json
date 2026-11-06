@@ -1,0 +1,25 @@
+{
+  "failed_downloads": [],
+  "mro_check": {
+    "mro_source": "MRR_RT (ECB combined series)",
+    "days_differing_from_own_merge": 0,
+    "first_differing_dates": []
+  },
+  "svensson_check_aaa": {
+    "max_abs_error_pp": {
+      "yc_aaa_sr_3m": 0.00852758512261298,
+      "yc_aaa_sr_1y": 0.002791726729029609,
+      "yc_aaa_sr_2y": 0.010244728538070902,
+      "yc_aaa_sr_10y": 0.006153646963048098
+    }
+  },
+  "svensson_check_all": {
+    "max_abs_error_pp": {
+      "yc_all_sr_3m": 1.2886891553876012e-10,
+      "yc_all_sr_1y": 1.2278400518539456e-10,
+      "yc_all_sr_2y": 1.291171614070663e-10,
+      "yc_all_sr_10y": 1.1653211728912538e-10
+    }
+  },
+  "sanity_failures": 0
+}
