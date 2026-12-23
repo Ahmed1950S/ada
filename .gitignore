@@ -1,0 +1,16 @@
+# caches, environments, editor settings (Requirement 4.12)
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+
+# licensed data (LSEG/Refinitiv): never in a public repository (Requirement 4.15)
+data/private/
+
+# output of dry runs on synthetic targets
+results/dry_run/

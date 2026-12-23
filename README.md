@@ -85,6 +85,42 @@ Decisions (4 Nov 2026):
   publication lag; flagged `<series>_pseudo_rt`; log in
   data/interim/rtd_patch_log.csv. The long vintage table stays unpatched.
 
+## Chunk 4: decision calendar and staff projections
+
+    python scripts/04_fetch_calendar_projections.py
+
+| Output | Content |
+| --- | --- |
+| data/manual/ecb_decision_dates.csv | 321 decision dates from 1999 (ECB website), checked again by the script |
+| data/interim/mpd_annual.csv | all staff projection rounds, euro-area HICP and GDP growth |
+
+March and September rounds were not published before 2 September 2004; they
+are excluded from the forecasting data before that date (src/projections.py).
+
+## Chunk 5: one row per meeting
+
+    python scripts/05_build_dataset.py          # -> data/processed/meetings.csv
+
+## Chunk 6: walk-forward forecasts
+
+    python scripts/06_run_forecasts.py --dry-run          # artificial decisions, for testing
+    python scripts/06_run_forecasts.py                    # real run: needs a clean git state
+    python scripts/06_run_forecasts.py --variant placebo  # see VARIANTS in src/config.py
+
+About 7 minutes on 2 cores per variant with all models, no GPU.
+
+## Chunk 7: scores and tests
+
+    python scripts/07_evaluate.py                         # -> results/tables/
+    python scripts/08_dm_size.py                          # why the DM test uses EWC errors
+
+## Data licences
+
+ECB, Eurostat, FRED and AMECO data are included with attribution. The Euribor
+variant of the market benchmark uses LSEG/Refinitiv data, which may not be
+redistributed: put your own export in data/private/G8_Macros.xlsx (series list
+in src/licensed.py). All other results run without it.
+
 ## Layout
 
     src/ecb_api.py        ECB API client, raw archiving, manifest
@@ -93,8 +129,16 @@ Decisions (4 Nov 2026):
     src/raw_store.py      generic download with retries, raw archiving
     src/other_sources.py  chunk 2: FRED, ESI, AMECO
     src/rtd.py            chunk 3: RTD vintage rebuild, real-time features
+    src/config.py         every pre-registered choice
+    src/meetings.py       chunk 4: calendar, decisions, targets
+    src/projections.py    chunk 4: staff projections, public vs presented
+    src/licensed.py       optional Euribor signals (licensed data)
+    src/dataset.py        chunk 5: information set before each meeting
+    src/ordered.py        ordered probit / logit with elastic-net penalty
+    src/models.py         chunk 6: benchmarks and ML models
+    src/walkforward.py    chunk 6: expanding window with purge
+    src/scoring.py        chunk 7: RPS, log score, Brier, DM, Clark-West, MCS
     scripts/              one runnable script per chunk
     tests/                offline tests with mock ECB responses
 
-Do not commit data/ to a shared repository if it contains licensed data
-(Datastream). ECB data is free to reuse with attribution.
+data/private/ is ignored by git. Never force-add it.
