@@ -234,3 +234,66 @@ def test_models_registry_builds():
     for name in models.MODELS:
         assert models.build(name, 3, "next", C.FEATURES) is not None
     assert models.build("r6b_euribor", 3, "12m", C.FEATURES) is None
+
+
+# ------------------------------------------- added after the first real run ---
+def test_processed_data_has_every_feature_and_no_licensed_column():
+    path = ROOT / "data" / "processed" / "meetings.csv"
+    if not path.exists():
+        pytest.skip("dataset not built")
+    cols = set(dataset.select_rate(pd.read_csv(path, nrows=5), "operative").columns)
+    assert set(C.FEATURES) <= cols
+    assert not [c for c in cols if c.startswith(("eur_", "eurl_"))]
+
+
+def test_level_signal_sees_a_move_priced_for_the_next_meeting():
+    """Flat curve at 0, then the 3-month rate jumps by 0.2 while overnight does not."""
+    idx = pd.bdate_range("2020-01-01", periods=300)
+    m = pd.DataFrame({"eonia": 0.0, "estr": np.nan, "yc_aaa_sr_3m": 0.0}, index=idx)
+    for c, v in zip(("beta0", "beta1", "beta2", "beta3", "tau1", "tau2"), (0.0, 0, 0, 0, 1.0, 10.0)):
+        m[f"yc_aaa_{c}"] = v
+    m.loc[idx[-3]:, ["yc_aaa_sr_3m", "yc_aaa_beta0"]] = 0.2
+    assert dataset.market_level_signals(m)["mktl_next"].iloc[-1] == pytest.approx(0.2)
+    assert dataset.market_signals(m)["mkt_next"].iloc[-1] == pytest.approx(0.0)     # the registered flaw
+
+
+def test_council_sees_the_round_presented_at_the_meeting(mpd):
+    cal = pd.DatetimeIndex(meetings.load_calendar(CAL)["decision_date"])
+    t = projections.round_table(mpd["round"].unique(), cal)
+    assert projections.projections_at(mpd, t, D("2026-12-17"), "council")["round"] == "A26"
+    assert projections.projections_at(mpd, t, D("2026-10-29"), "council")["round"] == "S26"
+
+
+def test_shapley_adds_up_and_matches_a_linear_model():
+    from src.reaction import group_shapley
+
+    rng = np.random.default_rng(0)
+    B, x = rng.standard_normal((50, 4)), np.array([1.0, 2.0, -1.0, 0.5])
+    w = np.array([1.0, -2.0, 0.5, 3.0])
+    phi, base = group_shapley(lambda X: X @ w, x, B, [[0, 1], [2], [3]])
+    want = w * (x - B.mean(0))
+    assert phi == pytest.approx([want[0] + want[1], want[2], want[3]])
+    assert base + phi.sum() == pytest.approx(x @ w)
+
+
+def test_ale_recovers_a_linear_effect_with_correlated_inputs():
+    from src.reaction import ale_1d
+
+    rng = np.random.default_rng(0)
+    a = rng.standard_normal(500)
+    X = np.column_stack([a, a + 0.1 * rng.standard_normal(500)])
+    edges = np.quantile(a, np.linspace(0, 1, 11))
+    curve = ale_1d(lambda Z: 2 * Z[:, 0] - Z[:, 1], X, 0, edges)
+    assert np.diff(curve) == pytest.approx(2 * np.diff(edges))
+
+
+def test_break_test_finds_a_break_and_not_a_false_one():
+    from src.reaction import lr_break
+
+    rng = np.random.default_rng(2)
+    x = rng.standard_normal((240, 1))
+    same = np.digitize(1.0 * x[:, 0] + rng.standard_normal(240), [-1, 1])
+    slope = np.where(np.arange(240) < 120, 2.0, -2.0)
+    broken = np.digitize(slope * x[:, 0] + rng.standard_normal(240), [-1, 1])
+    assert lr_break(x, same, 120, 3, 99, 0)["p_boot"] > 0.05
+    assert lr_break(x, broken, 120, 3, 99, 0)["p_boot"] <= 0.02

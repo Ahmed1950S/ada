@@ -86,7 +86,10 @@ def at_horizon(years, values, day: pd.Timestamp, months: int = 12) -> float:
 
 def projections_at(mpd: pd.DataFrame, table: pd.DataFrame, day: pd.Timestamp, use: str) -> dict:
     """Projected inflation and growth 12 months after `day`.
-    use="public": Part A. use="presented": Part C (NaN if no round that day)."""
+    use="public"     Part A: last round the public had before the meeting
+    use="presented"  the round presented at this meeting (NaN if none)
+    use="council"    Part C: last round the Governing Council had seen,
+                     including the one on the table at this meeting"""
     day = pd.Timestamp(day)
     if use == "public":
         ok = table[table["public_from"] <= day]
@@ -94,6 +97,9 @@ def projections_at(mpd: pd.DataFrame, table: pd.DataFrame, day: pd.Timestamp, us
     elif use == "presented":
         ok = table[table["presented"] == day]
         code = ok["round"].iloc[0] if len(ok) else None
+    elif use == "council":
+        ok = table[table["presented"] <= day]
+        code = ok.sort_values("presented")["round"].iloc[-1] if len(ok) else None
     else:
         raise ValueError(use)
     out = {"round": code}

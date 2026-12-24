@@ -42,3 +42,13 @@ def euribor_signals(e: pd.DataFrame) -> pd.DataFrame:
     f13 = (3 * e["e3m"] - 1 * e["e1m"]) / 2      # rate from month 1 to month 3
     f36 = (6 * e["e6m"] - 3 * e["e3m"]) / 3      # rate from month 3 to month 6
     return pd.DataFrame({"eur_next": f13 - e["e1m"], "eur_3m": f36 - e["e1m"], "eur_6m": f36 - e["e1m"]})
+
+
+def euribor_level_signals(e: pd.DataFrame, overnight: pd.Series) -> pd.DataFrame:
+    """Post-hoc correction, same formula as dataset.market_level_signals: expected
+    rate minus overnight rate minus its median gap over the past 250 days."""
+    d = e.join(overnight.rename("over")).dropna()
+    f36 = (6 * d["e6m"] - 3 * d["e3m"]) / 3
+    premium = (d["e3m"] - d["over"]).rolling(250, min_periods=60).median()
+    gap = {"next": d["e3m"], "3m": f36, "6m": f36}
+    return pd.DataFrame({f"eurl_{h}": x - d["over"] - premium for h, x in gap.items()})

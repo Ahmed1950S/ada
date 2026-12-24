@@ -111,8 +111,19 @@ About 7 minutes on 2 cores per variant with all models, no GPU.
 
 ## Chunk 7: scores and tests
 
-    python scripts/07_evaluate.py                         # -> results/tables/
+    python scripts/07_evaluate.py                         # registered first run -> results/tables/
     python scripts/08_dm_size.py                          # why the DM test uses EWC errors
+
+## Headline results, reaction function, figures
+
+    python scripts/06_run_forecasts.py --variant operative_rate
+    python scripts/06_run_forecasts.py --variant posthoc_market
+    python scripts/07_evaluate.py --variant operative_rate --add posthoc_market
+    python scripts/09_reaction_function.py                # results/tables/c_*.csv
+    python scripts/11_boosting_seeds.py                   # seed noise of boosting
+    python scripts/10_figures.py                          # figures/
+
+`posthoc_market` was added after the first real run; see docs/decisions.md.
 
 ## Data licences
 
@@ -137,6 +148,7 @@ in src/licensed.py). All other results run without it.
     src/ordered.py        ordered probit / logit with elastic-net penalty
     src/models.py         chunk 6: benchmarks and ML models
     src/walkforward.py    chunk 6: expanding window with purge
+    src/reaction.py       chunk 9: break tests, ALE, Shapley, inertial Taylor rule
     src/scoring.py        chunk 7: RPS, log score, Brier, DM, Clark-West, MCS
     scripts/              one runnable script per chunk
     tests/                offline tests with mock ECB responses

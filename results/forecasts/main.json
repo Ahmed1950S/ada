@@ -1,0 +1,10 @@
+{
+  "variant": "main",
+  "dry_run": false,
+  "commit": "c8c08881d24d738593dbd7a40a36bae0461590da",
+  "classes": 3,
+  "target_rate": "dfr",
+  "run_utc": "2026-12-23T19:00:22+00:00",
+  "seconds": 189,
+  "data_sha256": "7cd25cfacf2ca9126ee7a5478bffbf0ce97bd3f31bd9f8fa47c787d9cc9a35d6"
+}

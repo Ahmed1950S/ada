@@ -19,3 +19,21 @@ Known limits
 - ESI for January 2001 to January 2002 and for February to June 2023 is the latest vintage, flagged `esi_from_eurostat`.
 - CISS is the latest vintage.
 - In the 5-class target, hikes of 50bp or more never occur in training before July 2022.
+
+# Changes made after the first real run
+
+The first real run ("main", deposit facility rate) was made at commit c8c0888 on
+23 December 2026. Its results had been seen when the following was decided.
+Nothing in the registered part of src/config.py was edited.
+
+| Change | Reason | How the paper reports it |
+| --- | --- | --- |
+| Headline target is the operative rate, a variant registered in c8c0888 | the 8 October 2008 cut lowered the MRO by 50bp and left the DFR unchanged; recommended before the run, chosen after it | both targets; one next-meeting label and one 6-month label differ |
+| Corrected market rules r6c and r6d | the registered market signal starts from the 3-month rate, which already contains the move priced for the next meeting | labelled post hoc; the registered rules stay in every table |
+| One correction, applied once to each curve | no search over alternatives | r6d does worse than r6c at 3 and 6 months; both are shown |
+| Part C uses the last round the Council had seen | meetings without new projections would otherwise be lost | stated in the text |
+| Four-bank panel dropped | go/no-go date of 27 November passed; workbook macro data have no release dates | future work |
+| Package versions pinned | boosting forecasts change between scikit-learn 1.9 and 1.10 | README |
+
+Direction of the bias: the post-hoc market rule makes the benchmark stronger, so
+it works against the ML models, not for them.

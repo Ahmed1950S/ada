@@ -35,15 +35,28 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default="main")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--add", help="another variant whose models join the comparison (same target rate)")
     args = ap.parse_args()
     base = ROOT / "results"
     src = base / ("dry_run" if args.dry_run else "forecasts") / f"{args.variant}.csv"
     out = base / ("dry_run" if args.dry_run else "tables")
     out.mkdir(parents=True, exist_ok=True)
     f = pd.read_csv(src, parse_dates=["decision_date"])
+    label = args.variant
+    if args.add:
+        extra = pd.read_csv(src.with_name(f"{args.add}.csv"), parse_dates=["decision_date"])
+        same = f.merge(extra, on=["decision_date", "horizon"], suffixes=("", "_x"))
+        if not np.allclose(same["delta"], same["delta_x"], equal_nan=True):
+            raise SystemExit("the two variants do not share the same target")
+        f = pd.concat([f, extra], ignore_index=True)
+        label = f"{args.variant}_with_{args.add}"
     pcols = [c for c in f if c[0] == "p" and c[1:].isdigit()]
     k = len(pcols)
 
+    comparisons = list(C.COMPARISONS)
+    if (f["model"] == "r6c_market_level").any():      # post hoc: the corrected market rule
+        comparisons.append(("3b. vs corrected market (post hoc)",
+                            C.ML + ["r4_projection_taylor", "r5_threshold_taylor", "r6_market"], ["r6c_market_level"]))
     scores, tests, counts = [], [], []
     for h, months in C.HORIZONS.items():
         g = common_sample(f[f["horizon"] == h], pcols)
@@ -72,14 +85,14 @@ def main() -> int:
                            "rmse_pp": np.sqrt((err ** 2).mean()), "mae_pp": np.abs(err).mean(),
                            "theil_u": np.sqrt((err ** 2).mean() / (delta ** 2).mean())})
         L = pd.DataFrame(loss, index=days)
-        L.to_csv(out / f"{args.variant}_rps_{h}.csv", float_format="%.6f")
+        L.to_csv(out / f"{label}_rps_{h}.csv", float_format="%.6f")
         mcs = S.model_confidence_set(L, C.MCS_SIZE, C.MCS_REPS, C.MCS_BLOCK[h], C.SEED)
         for row in scores:
             if row["horizon"] == h:
                 row["skill_vs_frequency"] = 1 - row["rps"] / L[C.BENCHMARK].mean() if C.BENCHMARK in L else np.nan
                 row["mcs_p"] = mcs[row["model"]]
         pairs = [("0. vs class frequencies", m, C.BENCHMARK) for m in L if m != C.BENCHMARK and C.BENCHMARK in L]
-        pairs += [(lab, a, b) for lab, As, Bs in C.COMPARISONS for a in As for b in Bs if a in L and b in L]
+        pairs += [(lab, a, b) for lab, As, Bs in comparisons for a in As for b in Bs if a in L and b in L]
         for lab, a, b in pairs:
             tests.append({"horizon": h, "test": "DM on RPS", "comparison": lab, "a": a, "b": b, "overlap": lags,
                           **S.diebold_mariano(L[a], L[b])})
@@ -90,7 +103,7 @@ def main() -> int:
 
     s, t, c = pd.DataFrame(scores), pd.DataFrame(tests), pd.DataFrame(counts)
     for name, tab in (("scores", s), ("tests", t), ("counts", c)):
-        tab.to_csv(out / f"{args.variant}_{name}.csv", index=False, float_format="%.4f")
+        tab.to_csv(out / f"{label}_{name}.csv", index=False, float_format="%.4f")
     if args.dry_run:
         print("DRY RUN: artificial decisions, these numbers say nothing about the ECB")
     for h in C.HORIZONS:

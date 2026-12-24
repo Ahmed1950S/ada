@@ -123,6 +123,10 @@ def build(name: str, k: int, horizon: str, features: list[str]):
         return OrderedRule(k, [f"mkt_{horizon}"], symmetric=(k == 3))
     if name == "r6b_euribor":
         return OrderedRule(k, [f"eur_{horizon}"], symmetric=(k == 3)) if horizon != "12m" else None
+    if name == "r6c_market_level":     # post hoc, see dataset.market_level_signals
+        return OrderedRule(k, [f"mktl_{horizon}"], symmetric=(k == 3))
+    if name == "r6d_euribor_level":    # post hoc, licensed.euribor_level_signals
+        return OrderedRule(k, [f"eurl_{horizon}"], symmetric=(k == 3)) if horizon != "12m" else None
     if name.startswith("ml_"):
         return TunedML(k, features, name[3:])
     raise ValueError(name)

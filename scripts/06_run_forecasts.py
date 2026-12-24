@@ -95,7 +95,7 @@ def main() -> int:
             raise SystemExit("No staff projections: run scripts/04 and scripts/05 first.")
         sha = committed_state()
     if "eur_next" not in df:
-        names = [n for n in names if n != "r6b_euribor"]
+        names = [n for n in names if n not in ("r6b_euribor", "r6d_euribor_level")]
     features = [f for f in C.FEATURES if f not in v.get("drop", [])]
 
     t0 = time.time()
@@ -111,7 +111,7 @@ def main() -> int:
     out.to_csv(folder / f"{args.variant}.csv", index=False, float_format="%.6f")
     info = {"variant": args.variant, "dry_run": args.dry_run, "commit": sha, "classes": k, "target_rate": rate,
             "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "seconds": round(time.time() - t0),
-            "data_sha256": hashlib.sha256((ROOT / "data/processed/meetings.csv").read_bytes()).hexdigest()}
+            "data_sha256": hashlib.sha256((ROOT / "data/processed/meetings.csv").read_bytes().replace(b"\r\n", b"\n")).hexdigest()}
     (folder / f"{args.variant}.json").write_text(json.dumps(info, indent=2))
     print(f"{len(out)} forecasts in {info['seconds']}s -> {folder.relative_to(ROOT)}/{args.variant}.csv")
     return 0

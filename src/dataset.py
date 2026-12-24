@@ -4,7 +4,8 @@ Rule for every column: nothing dated later than the day before the decision.
   real-time macro   last RTD vintage on or before day d-1
   markets, FRED     last daily value on or before day d-1, at most 10 days old
   staff projections last PUBLIC round (proj_*); the round presented at the
-                    meeting is stored separately (projc_*) for Part C only
+                    meeting (or the last one before it) is stored
+                    separately (projc_*) for Part C only
 
 Written with Claude (Anthropic); see docs/ai_use.md.
 """
@@ -51,6 +52,35 @@ def market_signals(market: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({f"mkt_{h}": svensson.inst_forward(m, *p) - s3m for h, m in years.items()})
 
 
+def overnight(market: pd.DataFrame) -> pd.Series:
+    """EONIA, continued as EUR STR + 8.5bp (exact since October 2019), 5-day mean."""
+    return market["eonia"].combine_first(market["estr"] + 0.085).dropna().rolling(5, min_periods=1).mean()
+
+
+def market_level_signals(market: pd.DataFrame) -> pd.DataFrame:
+    """Corrected market signal, added on 23 Dec 2026 AFTER the first real run.
+
+    The registered signal (market_signals) starts from the 3-month spot rate.
+    A move priced for the coming meeting is already inside that rate, so the
+    registered signal misses exactly the move it should predict. Here the
+    expected change is measured from the overnight rate instead:
+
+        forward(h) - overnight - premium,    3-month spot for the next meeting
+
+    premium = median gap between the 3-month AAA rate and the overnight rate
+    over the previous 250 trading days, known on the day. It removes the slow
+    drift between AAA government and money-market rates. Chosen once, no search.
+    """
+    d = pd.DataFrame({"over": overnight(market), "s3m": market["yc_aaa_sr_3m"]})
+    p = [market[f"yc_aaa_{c}"] for c in ("beta0", "beta1", "beta2", "beta3", "tau1", "tau2")]
+    d["next"] = d["s3m"]
+    for h, m in {"3m": 0.25, "6m": 0.5, "12m": 1.0}.items():
+        d[h] = svensson.inst_forward(m, *p)
+    d = d.dropna()
+    premium = (d["s3m"] - d["over"]).rolling(250, min_periods=60).median()
+    return pd.DataFrame({f"mktl_{h}": d[h] - d["over"] - premium for h in C.HORIZONS})
+
+
 def build(cal, key_rates, rtd, esi, fred, market, mpd=None, euribor=None) -> pd.DataFrame:
     full = meetings.decisions(cal, key_rates)              # from 1999, so persistence is right in 2001
     changes = {r: meetings.target_change(full, r) for r in RATES}
@@ -84,6 +114,8 @@ def build(cal, key_rates, rtd, esi, fred, market, mpd=None, euribor=None) -> pd.
     df["ciss"] = asof(market["ciss"], before)
     for name, s in market_signals(market).items():
         df[name] = asof(s, before)
+    for name, s in market_level_signals(market).items():
+        df[name] = asof(s, before)
     if euribor is not None:
         for name, s in euribor.items():
             df[name] = asof(s, before)
@@ -95,7 +127,7 @@ def build(cal, key_rates, rtd, esi, fred, market, mpd=None, euribor=None) -> pd.
     # --- staff projections
     if mpd is not None:
         table = projections.round_table(mpd["round"].unique(), full.index)
-        for prefix, use in (("proj", "public"), ("projc", "presented")):
+        for prefix, use in (("proj", "public"), ("projc", "council")):
             got = [projections.projections_at(mpd, table, d, use) for d in days]
             df[f"{prefix}_round"] = [g["round"] for g in got]
             df[f"{prefix}_hicp"] = [g["proj_hicp"] for g in got]

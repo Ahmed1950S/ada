@@ -94,3 +94,28 @@ VARIANTS = {
     "operative_rate": {"rate": "operative"},
     "any_rate": {"rate": "any"},
 }
+
+# ================= ADDED ON 23 DEC 2026, AFTER THE FIRST REAL RUN =================
+# Nothing above this line was changed. See docs/decisions.md.
+#
+# Headline variant of the paper: the operative policy rate. It was a registered
+# variant (commit c8c0888) but became the headline after the "main" run had been
+# seen, so the paper reports both.
+HEADLINE = "operative_rate"
+# Corrected market benchmarks: post hoc, reported as such.
+VARIANTS["posthoc_market"] = {"rate": "operative", "models": ["r6c_market_level", "r6d_euribor_level"]}
+
+# Part C (reaction function): break dates from the action plan.
+BREAKS = {"2008-10-08": "full allotment, crisis", "2014-06-05": "negative rates", "2021-07-08": "strategy review"}
+C_RULE = ["projc_hicp", "projc_gdp", "dfr"]
+BOOT_REPS = 499
+BOOT_BLOCK = 12          # meetings
+SHAP_GROUPS = {
+    "projected inflation": ["projc_hicp"],
+    "current headline and energy": ["hicp_yoy", "energy_yoy"],
+    "core inflation and wages": ["services_yoy", "neig_yoy", "wages_yoy"],
+    "activity and slack": ["projc_gdp", "gdp_yoy", "d_unemp_12m", "esi", "m3_yoy"],
+    "Fed, markets, oil, euro": ["fed_rate", "fed_chg_3m", "slope", "ciss", "brent_3m", "eurusd_3m"],
+    "level of the policy rate": ["dfr"],
+    "own recent moves": ["months_since_move", "last_move_sign"],
+}

@@ -40,10 +40,14 @@ def main() -> int:
     mpd_path = INTERIM / "mpd_annual.csv"
     mpd = pd.read_csv(mpd_path) if mpd_path.exists() else None
     e = licensed.load_euribor(PRIVATE)
+    market = daily("market_daily.csv")
+    signals = None
+    if e is not None:
+        signals = licensed.euribor_signals(e).join(licensed.euribor_level_signals(e, dataset.overnight(market)))
     df = dataset.build(cal, daily("key_rates_daily.csv"), rtd, esi, daily("fred_daily.csv"),
-                       daily("market_daily.csv"), mpd, licensed.euribor_signals(e) if e is not None else None)
+                       market, mpd, signals)
     OUT.mkdir(parents=True, exist_ok=True)
-    lic = [c for c in df if c.startswith("eur_")]   # from licensed data: stays in data/private
+    lic = [c for c in df if c.startswith(("eur_", "eurl_"))]   # from licensed data: stays in data/private
     if lic:
         df[lic].to_csv(PRIVATE.parent / "euribor_signals.csv", float_format="%.6g")
     df.drop(columns=lic).to_csv(OUT / "meetings.csv", float_format="%.6g")
