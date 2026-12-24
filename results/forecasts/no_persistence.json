@@ -1,0 +1,10 @@
+{
+  "variant": "no_persistence",
+  "dry_run": false,
+  "commit": "c7e211aaadc7f0fc3528206fa2b850f9781fb9fd",
+  "classes": 3,
+  "target_rate": "dfr",
+  "run_utc": "2026-12-24T15:01:29+00:00",
+  "seconds": 190,
+  "data_sha256": "e63a545e543ce22e020b2a07c89c816216b34871e3786ebd1a243355c416f32a"
+}

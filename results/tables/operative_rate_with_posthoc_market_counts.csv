@@ -1,0 +1,29 @@
+horizon,period,n,cut,hold,hike
+next,all,192,22,153,17
+next,2007-09 crisis,37,6,28,3
+next,2010-13 euro crisis,48,3,43,2
+next,2014-21 lower bound,68,5,63,0
+next,2022-23 hikes,16,0,6,10
+next,2024-25 cuts,16,8,8,0
+next,2026 hikes,7,0,5,2
+3m,all,191,43,115,33
+3m,2007-09 crisis,37,10,17,10
+3m,2010-13 euro crisis,48,8,33,7
+3m,2014-21 lower bound,68,14,54,0
+3m,2022-23 hikes,16,0,5,11
+3m,2024-25 cuts,16,11,5,0
+3m,2026 hikes,6,0,1,5
+6m,all,189,62,92,35
+6m,2007-09 crisis,37,14,14,9
+6m,2010-13 euro crisis,48,15,26,7
+6m,2014-21 lower bound,68,20,48,0
+6m,2022-23 hikes,16,1,1,14
+6m,2024-25 cuts,16,12,3,1
+6m,2026 hikes,4,0,0,4
+12m,all,178,85,60,33
+12m,2007-09 crisis,30,19,8,3
+12m,2010-13 euro crisis,48,22,17,9
+12m,2014-21 lower bound,68,29,35,4
+12m,2022-23 hikes,16,3,0,13
+12m,2024-25 cuts,16,12,0,4
+12m,2026 hikes,0,0,0,0
