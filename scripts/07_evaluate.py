@@ -24,6 +24,9 @@ from src import config as C  # noqa: E402
 from src import scoring as S  # noqa: E402
 
 
+LICENSED = ("r6b_euribor", "r6d_euribor_level")
+
+
 def common_sample(f: pd.DataFrame, pcols: list[str]) -> pd.DataFrame:
     f = f[(f["y"] >= 0) & f[pcols].notna().all(axis=1)]
     n_models = f["model"].nunique()
@@ -36,6 +39,8 @@ def main() -> int:
     ap.add_argument("--variant", default="main")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--add", help="another variant whose models join the comparison (same target rate)")
+    ap.add_argument("--public", action="store_true",
+                    help="leave out the Euribor rules, which need licensed data: tables anyone can rebuild")
     args = ap.parse_args()
     base = ROOT / "results"
     src = base / ("dry_run" if args.dry_run else "forecasts") / f"{args.variant}.csv"
@@ -50,6 +55,9 @@ def main() -> int:
             raise SystemExit("the two variants do not share the same target")
         f = pd.concat([f, extra], ignore_index=True)
         label = f"{args.variant}_with_{args.add}"
+    if args.public:
+        f = f[~f["model"].isin(LICENSED)]
+        label += "_public"
     pcols = [c for c in f if c[0] == "p" and c[1:].isdigit()]
     k = len(pcols)
 

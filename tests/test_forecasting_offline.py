@@ -297,3 +297,11 @@ def test_break_test_finds_a_break_and_not_a_false_one():
     broken = np.digitize(slope * x[:, 0] + rng.standard_normal(240), [-1, 1])
     assert lr_break(x, same, 120, 3, 99, 0)["p_boot"] > 0.05
     assert lr_break(x, broken, 120, 3, 99, 0)["p_boot"] <= 0.02
+
+
+def test_event_count_is_binomial_for_equal_probabilities():
+    from scipy.stats import binom
+
+    from src.reaction import event_count
+
+    assert event_count([0.3] * 5) == pytest.approx(binom.pmf(np.arange(6), 5, 0.3))

@@ -1,9 +1,39 @@
-# ECB rate forecasting: data pipeline
+# Taylor rules, machine learning and the ECB
 
-## Setup
+Can machine learning forecast ECB rate decisions better than Taylor rules, staff
+projections and market prices, using only what was public before each meeting?
+277 decisions since 2001, 193 real-time forecasts from 2007 to 2026.
+
+- Paper: `paper.pdf`
+- Recording: LINK TO ADD
+
+## Start here
+
+Python 3.12. No GPU, no API key.
 
     pip install -r requirements.txt
-    python -m pytest tests -q          # offline tests, no network needed
+    python -m pytest tests -q                 # about 20 seconds, offline
+
+All data except one licensed series are in the repository. To rebuild every
+table and figure of the paper from the saved forecasts (a few minutes):
+
+    python scripts/07_evaluate.py --variant operative_rate --add posthoc_market --public
+    python scripts/07_evaluate.py --variant main --public
+    python scripts/07_evaluate.py --variant five_class --public
+    python scripts/07_evaluate.py --variant placebo
+    python scripts/07_evaluate.py --variant no_persistence
+    python scripts/08_dm_size.py
+    python scripts/09_reaction_function.py
+    python scripts/12_rule_surprises.py
+    python scripts/10_figures.py              # figures/
+    python scripts/13_paper_tables.py         # paper/tables/
+
+To repeat the forecasts themselves, run script 06 first (3 minutes per variant
+on a desktop computer, about 8 on two cores; see chunk 6). To repeat the
+downloads, run scripts 01 to 05; this replaces the data by today's versions.
+
+Which choices were fixed before the first run, and what changed afterwards:
+`src/config.py` and `docs/decisions.md`. Tools used: `docs/ai_use.md`.
 
 ## Chunk 1: ECB policy rates and market data
 
@@ -114,23 +144,33 @@ About 7 minutes on 2 cores per variant with all models, no GPU.
     python scripts/07_evaluate.py                         # registered first run -> results/tables/
     python scripts/08_dm_size.py                          # why the DM test uses EWC errors
 
-## Headline results, reaction function, figures
+## Headline results, reaction function, figures and tables
 
     python scripts/06_run_forecasts.py --variant operative_rate
     python scripts/06_run_forecasts.py --variant posthoc_market
-    python scripts/07_evaluate.py --variant operative_rate --add posthoc_market
-    python scripts/09_reaction_function.py                # results/tables/c_*.csv
-    python scripts/11_boosting_seeds.py                   # seed noise of boosting
-    python scripts/10_figures.py                          # figures/
+    python scripts/06_run_forecasts.py --variant placebo          # also: no_persistence, five_class
+    python scripts/07_evaluate.py --variant operative_rate --add posthoc_market --public
+    python scripts/07_evaluate.py --variant main --public
+    python scripts/07_evaluate.py --variant five_class --public
+    python scripts/07_evaluate.py --variant placebo               # also: no_persistence
+    python scripts/09_reaction_function.py
+    python scripts/11_boosting_seeds.py
+    python scripts/12_rule_surprises.py
+    python scripts/10_figures.py                                  # figures/
+    python scripts/13_paper_tables.py                             # paper/tables/
+
+The saved forecasts are in results/forecasts/, so scripts 07 to 13 run without
+repeating script 06. `--public` leaves out the two Euribor rules, which need
+licensed data: these are the numbers in the paper.
 
 `posthoc_market` was added after the first real run; see docs/decisions.md.
 
 ## Data licences
 
-ECB, Eurostat, FRED and AMECO data are included with attribution. The Euribor
-variant of the market benchmark uses LSEG/Refinitiv data, which may not be
-redistributed: put your own export in data/private/G8_Macros.xlsx (series list
-in src/licensed.py). All other results run without it.
+ECB, Eurostat, FRED and AMECO data are included with attribution. Two market
+rules use daily Euribor from LSEG, which may not be redistributed. No table or
+figure of the paper needs it. Series codes, file layout and licence statement:
+`docs/licensed_data.md`.
 
 ## Layout
 

@@ -4,7 +4,7 @@ Usage (from the project root):
     python scripts/10_figures.py          # -> figures/*.pdf and *.png
 
 Needs the outputs of scripts 05, 06 (headline variant and posthoc_market),
-07 (with --add posthoc_market) and 09.
+07 (with --add posthoc_market --public), 09 and 12.
 
 Written with Claude (Anthropic); see docs/ai_use.md.
 """
@@ -17,6 +17,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -69,7 +70,7 @@ def rate_history(m):
 def cumulative_gain():
     fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.6), sharex=True)
     for ax, (h, title) in zip(axes, (("next", "Next meeting"), ("3m", "Over the next 3 months"))):
-        L = pd.read_csv(TAB / f"{C.HEADLINE}_with_posthoc_market_rps_{h}.csv", index_col=0, parse_dates=True)
+        L = pd.read_csv(TAB / f"{C.HEADLINE}_with_posthoc_market_public_rps_{h}.csv", index_col=0, parse_dates=True)
         for model, (lab, col) in STYLE.items():
             ax.plot((L[C.BENCHMARK] - L[model]).cumsum(), color=col, label=lab)
         ax.axhline(0, color=MUTED, lw=1)
@@ -157,11 +158,27 @@ def two_shocks():
         up = d["delta_next"] > 0
         b.scatter(d.loc[up, "projc_hicp"], d.loc[up, "p_hike_threshold"], s=42, color=col, edgecolor="white", lw=0.8, label=f"{year}, hike")
         b.scatter(d.loc[~up, "projc_hicp"], d.loc[~up, "p_hike_threshold"], s=36, facecolor="white", edgecolor=col, lw=1.5, label=f"{year}, hold")
-    b.set(xlabel="Projected inflation, 12 months ahead (%)", ylabel="P(hike)", ylim=(-0.03, 1.05))
+    b.set(xlabel="Projected inflation (%)", ylabel="P(hike)", ylim=(-0.03, 1.05))
     b.set_title("Rule fitted to data up to 2025")
     b.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     save(fig, "fig6_2022_vs_2026")
+
+
+def rule_against_ecb():
+    t = pd.read_csv(TAB / "c_surprise_by_year.csv").set_index("year")
+    fig, axes = plt.subplots(2, 1, figsize=(6.3, 3.3), sharex=True)
+    for ax, (what, col) in zip(axes, (("hikes", ORANGE), ("cuts", BLUE))):
+        ax.vlines(t.index, t[what], t[f"{what}_implied"], color="#bbbbbb", lw=1.6, zorder=2)
+        ax.scatter(t.index, t[f"{what}_implied"], s=34, facecolor="white", edgecolor=col, lw=1.5, zorder=3, label=f"{what.capitalize()} implied by the rule")
+        ax.scatter(t.index, t[what], s=34, color=col, edgecolor="white", lw=0.7, zorder=4, label=f"{what.capitalize()} decided")
+        ax.set_ylabel(f"{what.capitalize()} per year")
+        ax.set_ylim(-0.7, 1.15 * t[[what, f"{what}_implied"]].max().max())
+        ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, integer=True))
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.24), ncol=2)
+    axes[1].set_xticks(range(2005, 2027, 3))
+    fig.tight_layout()
+    save(fig, "fig7_rule_against_ecb")
 
 
 def main() -> int:
@@ -173,6 +190,7 @@ def main() -> int:
     real_time_balance(f)
     ale()
     two_shocks()
+    rule_against_ecb()
     return 0
 
 

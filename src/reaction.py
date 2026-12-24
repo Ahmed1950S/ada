@@ -116,3 +116,13 @@ def group_shapley(predict, x: np.ndarray, background: np.ndarray, groups: list[l
                 w = factorial(len(s)) * factorial(G - len(s) - 1) / factorial(G)
                 phi[g] += w * (value[tuple(sorted(s + (g,)))] - value[s])
     return phi, float(value[()])
+
+
+# ------------------------------------------------- number of events in a year ---
+def event_count(p) -> np.ndarray:
+    """Poisson-binomial distribution: P(0, 1, ..., n events) when event i has
+    probability p[i] and events are independent."""
+    d = np.array([1.0])
+    for q in np.asarray(p, float):
+        d = np.convolve(d, [1 - q, q])
+    return d
