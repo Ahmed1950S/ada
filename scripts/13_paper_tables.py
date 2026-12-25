@@ -3,7 +3,7 @@
 Usage: python scripts/13_paper_tables.py    -> paper/tables/*.tex
 
 numbers.tex defines one command per number quoted in the text, so a rerun
-updates the text as well. Needs scripts 07 (--public), 09, 11 and 12.
+updates the text as well. Needs scripts 06, 07 (--public), 09, 11 and 12.
 
 Written with Claude (Anthropic); see docs/ai_use.md.
 """
@@ -113,6 +113,22 @@ def tests():
                pMktFreq=pval(t.loc[("3m", "r6c_market_level", "r1_frequency"), "p"]), dfDm=str(int(t.loc["next"]["df"].iloc[0])))
 
 
+def real_time_2026():
+    """P(hike) forecast before each 2026 decision."""
+    f = pd.concat([pd.read_csv(ROOT / f"results/forecasts/{v}.csv", parse_dates=["decision_date"]) for v in (C.HEADLINE, "posthoc_market")])
+    f = f[(f["horizon"] == "next") & (f["decision_date"].dt.year == 2026)]
+    p = 100 * f.pivot(index="decision_date", columns="model", values="p2")
+    y = f.drop_duplicates("decision_date").set_index("decision_date")["y"]
+    cols = [*C.ML, "r5_threshold_taylor", "r6c_market_level"]
+    rows = [f"{d.day} {d:%B} & {['cut', 'hold', 'hike'][y[d]]} & " + " & ".join(f"{p.loc[d, m]:.0f}" for m in cols) for d in p.index]
+    write("rt2026", "llrrrrr", ["Decision", "Outcome", "Elastic net", "Forest", "Boosting", "Threshold", "Market"], rows)
+    for d, k in (("2026-06-11", "Jun"), ("2026-09-10", "Sep"), ("2026-10-29", "Oct"), ("2026-12-17", "Dec")):
+        ml = p.loc[pd.Timestamp(d), C.ML]
+        NUM.update({f"mkt{k}": f"{p.loc[pd.Timestamp(d), 'r6c_market_level']:.0f}", f"mlLo{k}": f"{ml.min():.0f}", f"mlHi{k}": f"{ml.max():.0f}"})
+    z = pd.read_csv(TAB / "c_surprise_by_year.csv").set_index("year").loc[[2022, 2023]]
+    NUM.update(impliedTwoYears=f"{z['hikes_implied'].sum():.1f}", hikesTwoYears=str(int(z["hikes"].sum())))
+
+
 def robustness():
     get = mean_rps
     main, plac, nop, five = get("main_public"), get("placebo"), get("no_persistence"), get("five_class_public")
@@ -163,7 +179,7 @@ def part_c():
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    counts(), scores(), tests(), robustness(), part_c()
+    counts(), scores(), tests(), real_time_2026(), robustness(), part_c()
     lines = [rf"\newcommand{{\{k}}}{{{v}}}" for k, v in NUM.items()]
     (OUT / "numbers.tex").write_text("% written by scripts/13_paper_tables.py\n" + "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))
