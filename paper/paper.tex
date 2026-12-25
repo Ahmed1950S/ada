@@ -8,10 +8,6 @@
 \graphicspath{{figures/}{../figures/}}
 \input{tables/numbers}
 
-% Boxes that YOU replace by your own text. The paper is not finished while one is left.
-\newcommand{\todo}[2]{\par\medskip\noindent\fcolorbox{red!70!black}{red!5}{%
-  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{To write (#1).} #2}}\par\medskip}
-
 \headers{Taylor rules, machine learning and the ECB}{M. Ahmed}
 \title{Taylor rules, machine learning and the ECB: forecasting rate decisions in real time}
 \author{Mustafa Ahmed\thanks{HEC Lausanne, University of Lausanne. Advanced Data Analytics, Autumn 2026.}}
@@ -229,10 +225,12 @@ The most useful extension is a panel of central banks. The binding constraint is
 \appendix
 \section{Declaration of tools used}
 \begin{sloppypar}
-\emph{Claude (Anthropic)} was used from 23 to 25 December 2026. It wrote the modules \texttt{config}, \texttt{meetings}, \texttt{projections}, \texttt{licensed}, \texttt{dataset}, \texttt{ordered}, \texttt{models}, \texttt{walkforward}, \texttt{scoring} and \texttt{reaction}, scripts 04 to 13 and the tests that go with them; proposed the changes listed in \texttt{docs/decisions.md}; checked the code and the draft against the action plan and the course requirements, and corrected the errors found; searched the web for the literature and the ECB documents cited; and drafted the text of all sections, including the abstract, the conclusion and this appendix. No code was copied from other repositories, articles or persons for these parts; published packages are used as intended.
-\end{sloppypar}
+\emph{Claude (Anthropic)} was used in two stages.
 
-\todo{required by sections 5 and 6}{Only you know this. Name every tool used for scripts 01 to 03 and their modules, for the project plan and for the recording, and state what you checked or changed yourself. An undeclared tool counts as misconduct.}
+\emph{Project plan and first commit (6 November 2026).} It wrote the project plan, scripts 01 to 03 and their modules \texttt{ecb\_api}, \texttt{ecb\_market}, \texttt{svensson}, \texttt{raw\_store}, \texttt{other\_sources} and \texttt{rtd}.
+
+\emph{23 to 25 December 2026.} It wrote the modules \texttt{config}, \texttt{meetings}, \texttt{projections}, \texttt{licensed}, \texttt{dataset}, \texttt{ordered}, \texttt{models}, \texttt{walkforward}, \texttt{scoring} and \texttt{reaction}, scripts 04 to 13 and the tests that go with them; proposed the changes listed in \texttt{docs/decisions.md}; checked the code and the draft against the project plan and the course requirements, and corrected the errors found; searched the web for the literature and the ECB documents cited; and drafted the text of all sections, including the abstract, the conclusion and this appendix. No code was copied from other repositories, articles or persons for these parts; published packages are used as intended.
+\end{sloppypar}
 
 \bibliographystyle{siamplain}
 \bibliography{refs}
