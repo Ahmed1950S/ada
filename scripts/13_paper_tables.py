@@ -161,6 +161,14 @@ def part_c():
         a, p = t.loc[(s, "hicp_yoy")], t.loc[(s, "projc_hicp")]
         rows.append(f"{s[0].upper() + s[1:]} & {int(a['n'])} & {a['long_run']:.2f} ({a['se_long_run']:.2f}) & {p['long_run']:.2f} ({p['se_long_run']:.2f})")
     write("taylor", "lrrr", ["Sample", "$n$", "Current inflation", "Projected inflation"], rows)
+    lr, sub = t["long_run"].unstack(), [x for x in dict.fromkeys(t.index.get_level_values(0)) if x != "full sample"]
+    full = t.loc["full sample"]
+    NUM.update(lrProj=f"{lr.loc['full sample', 'projc_hicp']:.1f}", seProj=f"{full.loc['projc_hicp', 'se_long_run']:.1f}",
+               lrProjLo=f"{lr.loc[sub, 'projc_hicp'].min():.1f}", lrProjHi=f"{lr.loc[sub, 'projc_hicp'].max():.1f}",
+               lrCur=f"{lr.loc['full sample', 'hicp_yoy']:.1f}", seCur=f"{full.loc['hicp_yoy', 'se_long_run']:.1f}")
+    v = pd.read_csv(TAB / "c_shapley.csv", parse_dates=["decision_date"]).set_index("decision_date")
+    v = v.loc[v["decision_pp"] > 0, "projected inflation"]
+    NUM.update(shapA=f"{v[v.index.year == 2022].mean():.2f}", shapB=f"{v[v.index.year == 2026].mean():.2f}")
     y = pd.read_csv(TAB / "c_surprise_by_year.csv")
     z = pd.read_csv(TAB / "c_surprise_2026.csv").set_index("rule")
     base = z.loc["Baseline rule"]

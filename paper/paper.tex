@@ -1,7 +1,10 @@
-% Upload this file, refs.bib, tables/ and figures/ to the Overleaf project created
-% from "Template for SIAM Journals", then choose paper.tex as the main document.
-\documentclass[onefignum,onetabnum]{siamart171218}
-\usepackage{amsmath,amsfonts,graphicx,booktabs,xcolor}
+% SIAM article style. Needs siamart171218.cls and siamplain.bst, both part of the
+% Overleaf template "Template for SIAM Journals".
+% The option "review" (line numbers, "for review purposes only") is for journal submission.
+\documentclass[final,onefignum,onetabnum]{siamart171218}
+% the class loads amsmath, xcolor, hyperref and cleveref itself
+\usepackage{amsfonts,graphicx,booktabs}
+\newcommand{\creflastconjunction}{, and~}
 \graphicspath{{figures/}{../figures/}}
 \input{tables/numbers}
 
@@ -12,6 +15,13 @@
 \headers{Taylor rules, machine learning and the ECB}{M. Ahmed}
 \title{Taylor rules, machine learning and the ECB: forecasting rate decisions in real time}
 \author{Mustafa Ahmed\thanks{HEC Lausanne, University of Lausanne. Advanced Data Analytics, Autumn 2026.}}
+
+\ifpdf
+\hypersetup{
+  pdftitle={Taylor rules, machine learning and the ECB: forecasting rate decisions in real time},
+  pdfauthor={Mustafa Ahmed}
+}
+\fi
 
 \begin{document}
 \maketitle
@@ -28,32 +38,24 @@ monetary policy, Taylor rule, ordered probit, machine learning, real-time data, 
 \end{AMS}
 
 \section{Introduction}
-The ECB sets its policy rate on dates that are known in advance, and the outcome moves borrowing costs and asset prices across the euro area. Banks, firms and investors therefore try to anticipate it. Whether they can do so from public data is also a question about policy itself. If a simple rule forecasts the decisions, policy is systematic and easy to read. If a flexible model does better than the rule, the reaction to the economy is systematic but not linear. If neither helps, the useful information lies elsewhere, for instance in what the Council says.
+The ECB sets its policy rate on dates that are known in advance, and the outcome moves borrowing costs and asset prices across the euro area. Whether the decisions can be forecast from public data is also a question about policy itself. If a simple rule forecasts them, policy is systematic and easy to read. If a flexible model does better, the reaction to the economy is systematic but not linear. If neither helps, the useful information lies elsewhere, for instance in what the Council says.
 
-Such an exercise is easy to get wrong, because data are revised. A rule that looks accurate on today's figures may rely on numbers that nobody had on the day. Orphanides~\cite{Orphanides2001} shows for the United States that this changes both what a rule recommends and what an estimated rule seems to say about past policy. The ECB adds a trap of its own: its staff projections are published on the day of the decision, so a forecast made before the meeting may only use the previous round.
+Such an exercise is easy to get wrong, because data are revised: a rule that looks accurate on today's figures may rely on numbers that nobody had on the day~\cite{Orphanides2001}. The ECB adds a trap of its own. Its staff projections are published on the day of the decision, so a forecast made before the meeting may only use the previous round. This paper therefore rebuilds what was public before each of \nAll{} decisions since 2001 and forecasts whether the ECB cuts, holds or hikes, at the next meeting and over 3, 6 and 12 months. Five rules based on an ordered probit compete with an elastic net, a random forest and gradient boosting. A second part asks what the models say about how the ECB responds.
 
-This paper rebuilds what was public before each of \nAll{} decisions since 2001 and forecasts whether the ECB cuts, holds or hikes, at the next meeting and over 3, 6 and 12 months. Five rules based on an ordered probit, from the classic Taylor rule to one that uses staff projections and a yield-curve rule, compete with an elastic net, a random forest and gradient boosting. All of them are scored on the probabilities they give, and a second part asks what the models say about how the ECB responds.
-
-The results are mostly negative. At the next meeting the best model, boosting, has an average score of \gbNext{} against \freqNext{} for class frequencies, and no difference between models is significant (Tables~\ref{tab:scores} and~\ref{tab:dm}). At three months the best forecast comes from a yield-curve rule (\mktThree, against \bestMlThree{} for the best machine learning model), and at twelve months class frequencies win. No model made any of the three hikes of 2026 its most likely outcome.
-
-Three things are \emph{not} claimed. The failure to find a difference does not show that the models are equally good, because the sample has only \nCuts{} cuts and \nHikes{} hikes after 2006. The yield-curve rule is an imperfect stand-in for market expectations, as Section~\ref{sec:years} shows. And the reaction functions describe what predicts decisions, not what causes them.
+The results are mostly negative. At the next meeting no model is significantly better than another, at three months a yield-curve rule is best, and at twelve months class frequencies win. This does not show that the models are equally good, because the sample has only \nCuts{} cuts and \nHikes{} hikes after 2006. The yield-curve rule is also an imperfect stand-in for market expectations, as \cref{sec:years} shows, and the reaction functions describe what predicts decisions, not what causes them.
 
 \section{Research question and literature}
 The research question is: does machine learning add predictive information about ECB rate decisions beyond Taylor rules, staff projections and market prices, using only what was public before each meeting? The answer expected before the first run was that it would beat the classic Taylor rule, add little once staff projections and a simple non-linearity are included, and not beat the market.
 
-\emph{Policy rules and real-time data.} Taylor~\cite{Taylor1993} showed that a rule with two variables, inflation and the output gap, describes the policy of the Federal Reserve in the years around 1990 well. Orphanides~\cite{Orphanides2001} showed that such results depend on the vintage of the data, which is why every variable here is dated by when it was known.
+Taylor~\cite{Taylor1993} showed that inflation and the output gap describe the policy of the Federal Reserve around 1990 well, and Orphanides~\cite{Orphanides2001} that such results depend on the vintage of the data. For the ECB, Rosa~\cite{Rosa2009} is the closest predecessor: an ordered probit for the direction of rate changes, estimated on real-time data and tested on 2004--2007. Inflation and the output gap forecast about as well as a random walk; core inflation, the exchange rate, money and the wording of the ECB's statements help. Cour-Thimann and Jung~\cite{CourThimannJung2020} explain decisions from 1999 to 2018 with staff projections and, as here, change the rate they explain over time. Paloviita et al.~\cite{Paloviita2021} place the ECB's de facto inflation target between 1.6 and 1.8\%, below the 2\% used for the kink here.
 
-\emph{The ECB.} Rosa~\cite{Rosa2009} is the closest predecessor: an ordered probit for the direction of ECB rate changes, estimated on real-time data and tested on 2004--2007. Inflation and the output gap forecast about as well as a random walk; core inflation, the exchange rate, money and the wording of the ECB's statements help. Cour-Thimann and Jung~\cite{CourThimannJung2020} explain decisions from 1999 to 2018 with staff projections, and find that the ECB's own risk assessment and the federal funds rate matter as well. They too change the rate they explain over time, because no single ECB rate measures policy throughout. Paloviita et al.~\cite{Paloviita2021} estimate the reaction function on real-time staff projections and place the ECB's de facto inflation target between 1.6 and 1.8\%, below the 2\% used for the kink here.
-
-\emph{Flexible models.} Marozzi~\cite{Marozzi2021} nowcasts ECB decisions between two press conferences with a factor model and a multinomial logit. Hinterlang~\cite{Hinterlang2020} finds that neural networks forecast the federal funds rate better than linear and non-linear Taylor rules. Her result and the one in this paper need not conflict, because the tasks differ. She forecasts the quarterly \emph{level} of the rate, with two of its own lags among the inputs; here the target is the \emph{decision}, which is a hold four times out of five. Her inputs include the Federal Reserve's internal forecasts, which outsiders did not have at the time; here only public information is used. Her sample is the Federal Reserve up to 2012, before the inflation surge that dominates the results here. Neither study reports a comparison with market-implied probabilities.
-
-What this paper adds is the combination: probabilities instead of point forecasts, an information set rebuilt for every meeting, and one comparison that includes rules, projections, a yield-curve rule and machine learning, up to the hikes of 2026.
+Among flexible models, Marozzi~\cite{Marozzi2021} nowcasts ECB decisions between two press conferences with a factor model and a multinomial logit. Hinterlang~\cite{Hinterlang2020} finds that neural networks forecast the federal funds rate better than linear and non-linear Taylor rules. Her task differs from the one here: she forecasts the quarterly \emph{level} of the rate with two of its own lags, uses the Federal Reserve's internal forecasts, and stops in 2012. Here the target is the \emph{decision}, a hold four times out of five, and all inputs are public. Neither study reports a comparison with market-implied probabilities. This paper combines these elements: probabilities, an information set rebuilt for every meeting, and one comparison of rules, projections, a yield-curve rule and machine learning.
 
 \section{Methodology}\label{sec:method}
 \subsection{Target}
-The unit of observation is one monetary policy decision of the Governing Council. Let $\Delta_t$ be the change in the policy rate decided at meeting $t$. The target is the class $y_t\in\{\text{cut},\text{hold},\text{hike}\}$, given by the sign of $\Delta_t$. For horizons of 3, 6 and 12 months the same classes are applied to the cumulative change decided from meeting $t$ up to that horizon.
+The unit of observation is one monetary policy decision of the Governing Council. The target is the class $y_t\in\{\text{cut},\text{hold},\text{hike}\}$, given by the sign of the change in the policy rate decided at meeting $t$ or, for horizons of 3, 6 and 12 months, of the cumulative change decided from meeting $t$ up to that horizon.
 
-Which rate is ``the'' policy rate is not obvious. On 8 October 2008 the ECB cut its main refinancing rate by 50 basis points and narrowed the corridor, which left the deposit facility rate unchanged. A target based on the deposit rate records this emergency cut as a hold. The headline target is therefore the \emph{operative} rate: the main refinancing rate up to and including that decision, the deposit facility rate afterwards. Results for the deposit rate throughout are in Section~\ref{sec:robust}.
+Which rate is ``the'' policy rate is not obvious. On 8 October 2008 the ECB cut its main refinancing rate by 50 basis points but left the deposit facility rate unchanged, so a target based on the deposit rate records this emergency cut as a hold. The headline target is therefore the \emph{operative} rate: the main refinancing rate up to and including that decision, the deposit facility rate afterwards. \Cref{sec:robust} gives results for the deposit rate throughout.
 
 \subsection{Linear benchmarks}
 All rules share the ordered probit
@@ -62,41 +64,41 @@ y_t^{*}=\gamma^{\top}z_t+u_t,\quad u_t\sim N(0,1),\qquad
 y_t=\begin{cases}\text{cut} & y_t^{*}\le c_1,\\ \text{hold} & c_1<y_t^{*}\le c_2,\\ \text{hike} & y_t^{*}>c_2.\end{cases}
 \end{equation}
 They differ in $z_t$ only.
-\emph{Class frequencies} uses no variable at all: it forecasts the share of each class in the training window.
-The \emph{classic Taylor rule} uses the gap between the rate prescribed with the original coefficients~\cite{Taylor1993} and the current rate; a constant neutral rate need not be chosen, because it is absorbed by the cutpoints.
+\emph{Class frequencies} uses no variable: it forecasts the share of each class in the training window.
+The \emph{classic Taylor rule} uses the gap between the rate prescribed with the original coefficients~\cite{Taylor1993} and the current rate; a constant neutral rate is absorbed by the cutpoints.
 The \emph{estimated Taylor rule} uses inflation, the 12-month change in unemployment and the policy rate, with free coefficients.
 The \emph{projection rule} replaces the first two by staff projections of inflation and GDP growth.
 The \emph{threshold rule} adds $\max(\hat\pi_t-2,0)$, a single kink at the target that was fixed in advance. Without it, a win for machine learning could not be told apart from a win for any non-linearity.
 
-The \emph{market rule} uses the yield curve of AAA-rated euro area governments, for which the ECB publishes daily parameters~\cite{Svensson1994}. No cut happened between the start of these data in September 2004 and October 2008, so a cutpoint for cuts cannot be estimated at first; the rule imposes symmetric cutpoints $\pm c$ and no intercept. The registered version measured expected moves as the 3-month forward rate minus the 3-month spot rate. The first results showed that this signal is flawed: a move expected at the coming meeting is already contained in the 3-month rate. A corrected version measures the forward rate against the overnight rate, less the median gap between the 3-month and the overnight rate over the previous 250 trading days. It was defined after the first run and is marked \emph{post hoc} everywhere. The correction strengthens a benchmark, so it works against machine learning, not for it.
+The \emph{market rule} uses the yield curve of AAA-rated euro area governments~\cite{Svensson1994}. These data start in September 2004 and contain no cut before October 2008, so the rule imposes symmetric cutpoints $\pm c$ and no intercept. The registered version measured expected moves as the forward rate minus the 3-month spot rate. The first results showed that this signal is flawed: a move expected at the coming meeting is already contained in the 3-month rate. The corrected version measures expected rates against the overnight rate, less the median gap between the 3-month and the overnight rate over the previous 250 trading days. It was defined after the first run and is marked \emph{post hoc}. The correction strengthens a benchmark, so it works against machine learning, not for it.
 
 \subsection{Machine learning models}
-Three classifiers of increasing flexibility see the same information as the rules, 20 variables in all.
-The \emph{elastic net}~\cite{ZouHastie2005} is an ordered logit with a mixed $\ell_1$--$\ell_2$ penalty. It keeps the ordering of the classes and is the bridge between the rules and the trees.
+Three classifiers of increasing flexibility see 20 public variables, among them inflation, unemployment, the staff projections and the policy rate.
+The \emph{elastic net}~\cite{ZouHastie2005} is an ordered logit with a mixed $\ell_1$--$\ell_2$ penalty, which keeps the ordering of the classes.
 The \emph{random forest}~\cite{Breiman2001} has 300 trees.
-\emph{Gradient boosting}~\cite{Friedman2001} uses trees of depth two or three. Neural networks were ruled out in advance: with \nAll{} decisions, of which \nMoves{} are moves, they would mainly fit noise. Classes are not re-balanced, because this would distort the probabilities that are being evaluated.
+\emph{Gradient boosting}~\cite{Friedman2001} uses trees of depth two or three. Neural networks were ruled out in advance: with \nMoves{} moves in \nAll{} decisions they would mainly fit noise. Classes are not re-balanced, because this would distort the probabilities that are being evaluated.
 
 \subsection{Walk-forward design}\label{sec:walk}
-The first forecast is for January 2007. At each meeting the models are estimated on past meetings only, and a past meeting enters only if its target was fully known before the forecast date. For the 12-month horizon this purge removes the last year of meetings, whose outcome windows overlap with the forecast. Tuning parameters are chosen every eight meetings, by the average score on three expanding validation blocks inside the training window, with the same purge. Every forecast probability is floored at 0.005 so that no model is ruined by a single event.
+The first forecast is for January 2007. At each meeting the models are estimated on past meetings only, and a past meeting enters only if its target was fully known before the forecast date. For the 12-month horizon this purge removes the last year of meetings. Tuning parameters are chosen every eight meetings on three expanding validation blocks inside the training window, with the same purge. Every probability is floored at 0.005 so that no model is ruined by a single event.
 
 \subsection{Scores and tests}
 With $K$ ordered classes and cumulative forecast probabilities $F_{tk}$, the ranked probability score~\cite{Epstein1969} is
 \begin{equation}
 \mathrm{RPS}_t=\frac{1}{K-1}\sum_{k=1}^{K-1}\bigl(F_{tk}-\mathbf 1\{y_t\le k\}\bigr)^2 .
 \end{equation}
-It is a proper score~\cite{GneitingRaftery2007}: reporting one's true probabilities is optimal. It also respects the order, so that calling a hike a hold costs less than calling it a cut.
+It is proper, so reporting one's true probabilities is optimal~\cite{GneitingRaftery2007}, and calling a hike a hold costs less than calling it a cut.
 
-Score differences are compared with the test of Diebold and Mariano~\cite{DieboldMariano1995}. The usual choice is Newey--West standard errors with as many lags as there are overlapping meetings. A simulation with samples of our size shows that it rejects a true null hypothesis in \nwLo--\nwHi\% of cases at a nominal 5\% as soon as forecasts overlap or losses are persistent. The equal-weighted cosine estimator of Lazarus et al.~\cite{Lazarus2018} rejects in \ewcLo--\ewcHi\% and is used instead, with $t$ critical values and \dfDm{} degrees of freedom. The Model Confidence Set~\cite{Hansen2011} complements the pairwise tests.
+Scores are compared with the test of Diebold and Mariano~\cite{DieboldMariano1995}. In a simulation with samples of our size, the usual Newey--West standard errors reject a true null hypothesis in \nwLo--\nwHi\% of cases at a nominal 5\% as soon as forecasts overlap or losses are persistent. The equal-weighted cosine estimator of Lazarus et al.~\cite{Lazarus2018} rejects in \ewcLo--\ewcHi\% and is used instead. The Model Confidence Set~\cite{Hansen2011} complements the pairwise tests.
 
 \subsection{Reading the reaction function}
-The second part asks how the ECB responds, not how well it can be forecast. It therefore uses the projections that the Council had on the table, including those presented at the meeting itself. Breaks in \eqref{eq:probit} are tested with likelihood ratios at three dates fixed in advance, with $p$-values from a parametric bootstrap, because a handful of moves on either side makes the $\chi^2$ approximation unreliable. An ordered probit identifies slopes only up to scale, so the Taylor principle is checked with a partial-adjustment regression of the rate on its lag, inflation and slack. The random forest is read with accumulated local effects~\cite{ApleyZhu2020}, which avoid evaluating impossible combinations of correlated inputs, and with Shapley values~\cite{LundbergLee2017}. The 20 variables are grouped into seven blocks, so that the Shapley values can be computed exactly from all 128 subsets.
+The second part asks how the ECB responds, not how well it can be forecast. It therefore uses the projections that the Council had on the table, including those presented at the meeting itself. Breaks in \cref{eq:probit} are tested with likelihood ratios at three dates fixed in advance, with $p$-values from a parametric bootstrap, because there are few moves on either side. An ordered probit identifies slopes only up to scale, so the Taylor principle is checked with a partial-adjustment regression of the rate on its lag, inflation and slack. The random forest is read with accumulated local effects~\cite{ApleyZhu2020}, which avoid impossible combinations of correlated inputs, and with exact Shapley values~\cite{LundbergLee2017} for seven groups of variables.
 
 \section{Data}\label{sec:data}
-\subsection{Sources}
-Table~\ref{tab:data} lists the sources. The calendar holds all 321 decisions from March 1999 to December 2026, read from the ECB website and checked by script against it. The estimation sample starts in January 2001, when the real-time database begins, and contains \nAll{} decisions. Rate changes are published by effective date; each was assigned to the latest decision before it.
+\subsection{Sources and real-time rules}
+\Cref{tab:data} lists the sources. The sample starts in January 2001, when the real-time database begins. Rate changes are published by effective date; each was assigned to the latest decision before it.
 
-\begin{table}[tbp]\centering\small
-\caption{Data sources of all results in the tables and figures. They are public and included in the repository. One check quoted in Section~\ref{sec:results} uses Euribor rates from LSEG, which may not be redistributed.}\label{tab:data}
+\begin{table}[!htb]\centering\small
+\caption{Data sources of all results in the tables and figures. They are public and included in the repository. One check quoted in \cref{sec:results} uses Euribor rates from LSEG, which may not be redistributed.}\label{tab:data}
 \begin{tabular}{p{0.34\linewidth}p{0.24\linewidth}p{0.32\linewidth}}
 \toprule
 Data & Source & Known at meeting $t$\\\midrule
@@ -109,82 +111,70 @@ Oil price, federal funds target & FRED & close of the previous day\\
 \end{tabular}
 \end{table}
 
-\subsection{Real-time rules}
-Every variable is dated no later than the day before the decision. Growth rates are computed inside one vintage, because index bases change between vintages. Two points needed care.
-
-First, a value being in a database does not mean that it was public. The projection database goes back to March 1999, but the ECB first published a March or September round on 2 September 2004, and the June and December rounds appeared in the Monthly Bulletin after the meeting. The forecasting exercise uses only rounds that were public, which removes the March and September rounds before that date.
-
-Second, projections are for calendar years, so their horizon shrinks during the year. Annual averages are placed at mid-year and interpolated to a constant 12 months after the meeting.
+Every variable is dated no later than the day before the decision, and growth rates are computed inside one vintage, because index bases change between vintages. A value being in a database does not mean that it was public: the projection database goes back to March 1999, but the ECB first published a March or September round on 2 September 2004. Earlier ones are excluded from the forecasts. Projections are for calendar years, so their horizon shrinks during the year; annual averages are placed at mid-year and interpolated to a constant 12 months after the meeting.
 
 \subsection{Cleaning}
 The following steps change values or drop observations.
 \begin{itemize}
-\item Ten vintages of the unemployment rate between June 2022 and June 2025 were stale by up to 17 months. They were completed from the next good vintage up to the usual publication lag and flagged; two early wage vintages and one M3 vintage were treated the same way.
-\item The sentiment indicator is missing in 17 vintages, most of them in 2001. The latest Eurostat series replaces it at 29 meetings, which are flagged.
+\item Ten vintages of the unemployment rate between June 2022 and June 2025 were stale by up to 17 months. They were completed from the next good vintage up to the usual publication lag and flagged, as were two wage vintages and one M3 vintage.
+\item The sentiment indicator is missing in 17 vintages. The latest Eurostat series replaces it at 29 meetings, which are flagged.
 \item Core inflation as usually defined ends in May 2025 in the real-time database. Services and non-energy goods inflation are used instead.
 \item The slope of the yield curve is missing for the 57 meetings before September 2004. The machine learning models receive the training median.
 \item The 44 decisions from March 1999 to December 2000 are left out for lack of real-time data.
-\item The real-time database skips some meetings. For the decisions of 23 July and 17 December 2026 the latest vintage was 43 and 50 days old, so recent inflation news is missing there.
+\item For the decisions of 23 July and 17 December 2026 the latest vintage was 43 and 50 days old, so recent inflation news is missing there.
 \end{itemize}
 
 \subsection{How much information is there?}
-Table~\ref{tab:counts} is the most important table for judging the results. The forecast sample has \nOos{} decisions, but only \nCuts{} cuts and \nHikes{} hikes, and these come in a few episodes (Figure~\ref{fig:rate}). The effective sample is closer to the number of episodes than to the number of meetings.
+\Cref{tab:counts} is the most important table for judging the results. The forecast sample has \nOos{} decisions, but only \nCuts{} cuts and \nHikes{} hikes, and these come in a few episodes. The effective sample is closer to the number of episodes than to the number of meetings.
 
-\begin{figure}[tbp]\centering
-\includegraphics[width=0.92\linewidth]{fig1_policy_rate}
-\caption{Deposit facility rate after each decision, with cuts and hikes of the operative rate. The cut of October 2008 left the deposit rate unchanged.}\label{fig:rate}
-\end{figure}
-
-\begin{table}[tbp]\centering\small
+\begin{table}[!htb]\centering\small
 \caption{Decisions by period, operative rate.}\label{tab:counts}
 \input{tables/counts}
 \end{table}
 
 \section{Implementation}\label{sec:impl}
-The code is in Python 3.12, one numbered script per stage: 01--04 obtain the data, 05 builds one row per meeting, 06 produces the forecasts, 07 the scores, 09 and 12 the reaction function, 10 and 13 the figures and tables. Functions used more than once are in \texttt{src/}. The ordered probit and logit are written from scratch as one class with analytic gradients; without a penalty its slopes agree with \texttt{statsmodels} to within 0.005. Trees come from \texttt{scikit-learn}, the Model Confidence Set from \texttt{arch}.
+The code is in Python 3.12, one numbered script per stage, with shared functions in \texttt{src/}. The ordered probit and logit are written from scratch as one class with analytic gradients; without a penalty its slopes agree with \texttt{statsmodels} to within 0.005. Trees come from \texttt{scikit-learn}, the Model Confidence Set from \texttt{arch}.
 
-\emph{Pre-registration.} Features, class limits, tuning grids and scoring code were committed before the first run on real outcomes (commit \texttt{c8c0888}), and the forecasting script refuses to run while the code has uncommitted changes. It was tested on artificial decisions first. What changed afterwards is listed in \texttt{docs/decisions.md}: the operative rate became the headline (it had been a registered variant), the market rule was corrected, and the comparison across years in Section~\ref{sec:years} was added.
+\emph{Pre-registration.} Features, class limits, tuning grids and scoring code were committed before the first run on real outcomes (commit \texttt{c8c0888}). Three things changed afterwards and are listed in \texttt{docs/decisions.md}: the operative rate, a registered variant, became the headline; the market rule was corrected; and the comparison across years in \cref{sec:years} was added.
 
-\emph{Tests.} The test suite checks, among other things, that corrupting all data after a meeting leaves its forecast unchanged, that the purge works, and that the December 2026 projections are not available for the December 2026 forecast.
-
-\emph{Reproducibility.} One variant with all models takes about three minutes on a desktop computer and about eight on two cores. All tables and figures are built from the saved forecasts. Repeating the headline forecasts reproduces every probability to within 0.001 except for boosting, which depends on the \texttt{scikit-learn} version and, even with the pinned versions, on the machine: a repeat on Linux moved its average RPS by at most 0.003 and changed no conclusion.
+\emph{Tests and reproducibility.} The test suite checks, among other things, that corrupting all data after a meeting leaves its forecast unchanged and that the purge works. One variant with all models takes about three minutes on a desktop computer. All tables and figures are built from the saved forecasts. Repeating the headline forecasts reproduces every probability to within 0.001 except for boosting, which depends on the machine even with pinned package versions: a repeat on Linux moved its average RPS by at most 0.003 and changed no conclusion.
 
 \section{Results}\label{sec:results}
 \subsection{The forecasting race}
-Table~\ref{tab:scores} gives the scores and Table~\ref{tab:dm} the main tests.
+\Cref{tab:scores} gives the scores and \cref{tab:dm} the main tests.
 
-\begin{table}[tbp]\centering\small
+\begin{table}[!htb]\centering\small
 \caption{Average ranked probability score; lower is better, best in bold. Fewer meetings are scored at longer horizons because the outcome window must be over; at 12 months the market rules also need more past data.}\label{tab:scores}
 \input{tables/scores}
 \end{table}
 
-\begin{table}[tbp]\centering\small
+\begin{table}[!htb]\centering\small
 \caption{Difference in average RPS, row minus column, with two-sided $p$-values of the Diebold--Mariano test in parentheses. Negative: the row model is better. The market column is post hoc.}\label{tab:dm}
 \input{tables/dm}
 \end{table}
 
-\emph{Next meeting.} Boosting has the lowest score (\gbNext), \skillGbNext\% below class frequencies (\freqNext). The corrected market rule and the elastic net are practically level with it. No difference in Table~\ref{tab:dm} is significant at the 5\% level at this horizon. Changing only the random seed moves the score of boosting between \seedLo{} and \seedHi, so its lead is not a ranking. Boosting names the right direction for only \gbMoves\% of the moves, as does the market rule: most of the skill lies in shifting probability towards a move, not in calling it.
+\emph{Next meeting.} Boosting has the lowest score (\gbNext), \skillGbNext\% below class frequencies (\freqNext). The corrected market rule and the elastic net are practically level with it, and no difference in \cref{tab:dm} is significant at the 5\% level at this horizon. Changing only the random seed moves the score of boosting between \seedLo{} and \seedHi, so its lead is not a ranking. Boosting names the right direction for only \gbMoves\% of the moves, as does the market rule: most of the skill lies in shifting probability towards a move, not in calling it.
 
-\emph{Three months.} The corrected market rule is best (\mktThree, against \bestMlThree{} for the best machine learning model). It beats the elastic net ($p=\pEnetMkt$) and boosting ($p=\pGbMkt$), but the evidence against the forest is weaker ($p=\pRfMkt$). These are several tests on a benchmark repaired after the first run, and the Model Confidence Set excludes no model at any horizon (smallest $p$-value \minMcs). A second market rule, built the same way from Euribor rates, is no better than class frequencies at this horizon (RPS 0.170 against 0.165), so the result depends on the choice of curve. It needs licensed data and is therefore left out of the tables.
+\emph{Three months.} The corrected market rule is best (\mktThree, against \bestMlThree{} for the best machine learning model). It beats the elastic net ($p=\pEnetMkt$) and boosting ($p=\pGbMkt$), but the evidence against the forest is weaker ($p=\pRfMkt$). These are several tests on a benchmark repaired after the first run, and the Model Confidence Set excludes no model at any horizon (smallest $p$-value \minMcs). A second market rule, built the same way from Euribor rates, is no better than class frequencies (RPS 0.170 against 0.165), so the result depends on the choice of curve. It needs licensed data and is therefore left out of the tables.
 
-\emph{Longer horizons.} At 12 months nothing beats class frequencies. The estimated rules do worst: they extrapolate the relation of the last cycle.
+\emph{Twelve months.} Nothing beats class frequencies. The estimated rules do worst: they extrapolate the relation of the last cycle.
 
-\begin{figure}[tbp]\centering
+\begin{figure}[!htb]\centering
 \includegraphics[width=\linewidth]{fig2_cumulative_gain}
 \caption{Cumulative RPS of class frequencies minus that of each model. A rising line means the model is gaining. Gains come in short episodes.}\label{fig:gain}
 \end{figure}
 
-\emph{Where the gains come from.} Figure~\ref{fig:gain} shows that skill is earned in episodes. The years 2022 and 2023 account for \shareGb\% of the total next-meeting gain of boosting and \shareEnet\% of that of the elastic net. Figure~\ref{fig:realtime} shows how. Boosting did not lean towards a hike until December 2022, after three hikes: before the October meeting it gave \gbHikeOct\% to a hike and \gbCutOct\% to a cut. It then kept forecasting hikes after the last one. The threshold rule was early, because it reacts to the projections. The market rule anticipated July 2022 but not the 75 basis points of September: the 3-month AAA rate stood at the overnight rate on that day.
+\emph{Where the gains come from.} \Cref{fig:gain} shows that skill is earned in episodes. The years 2022 and 2023 account for \shareGb\% of the total next-meeting gain of boosting and \shareEnet\% of that of the elastic net. \Cref{fig:realtime} shows how. Boosting did not lean towards a hike until December 2022, after three hikes, and kept forecasting hikes after the last one. The threshold rule was early, because it reacts to the projections. The market rule anticipated July 2022 but not the 75 basis points of September.
 
-\begin{figure}[tbp]\centering
+\begin{figure}[!htb]\centering
 \includegraphics[width=0.95\linewidth]{fig4_real_time_2022_2026}
 \caption{Probability of a hike minus probability of a cut, forecast before each meeting. Triangles on top mark the decisions.}\label{fig:realtime}
 \end{figure}
 
 \subsection{Robustness}\label{sec:robust}
-Table~\ref{tab:robust} varies the design. \emph{Registered} is the first run, with the deposit rate as the target; the order of the three machine learning models at the next meeting is the same. Without the two persistence variables the elastic net and boosting lose a little and the forest does not, so inertia explains only a small part of their skill. In the placebo the variables are shuffled across meetings: the advantage over class frequencies disappears, which is what a pipeline without leakage should show. With five classes, which separate moves of 50 basis points or more, the machine learning models keep their lead over class frequencies at the next meeting.
+\Cref{tab:robust} varies the design. \emph{Registered} is the first run, with the deposit rate as the target; the order of the three machine learning models at the next meeting is the same. Without the two persistence variables the elastic net and boosting lose a little and the forest does not, so inertia explains only a small part of their skill. In the placebo the variables are shuffled across meetings: the advantage over class frequencies disappears, as it should without leakage. With five classes, which separate moves of 50 basis points or more, the machine learning models keep their lead at the next meeting.
 
-\begin{table}[tbp]\centering\small
+\begin{table}[!htb]\centering\small
 \caption{Average RPS under other designs, deposit rate as target. Five-class scores are on a different scale from the others.}\label{tab:robust}
 \setlength{\tabcolsep}{4.5pt}\input{tables/robustness}
 \end{table}
@@ -192,64 +182,55 @@ Table~\ref{tab:robust} varies the design. \emph{Registered} is the first run, wi
 \subsection{The reaction function}
 A constant projection rule is rejected at each of the three dates fixed in advance: October 2008 ($p=\pBreakA$), June 2014 ($p=\pBreakB$) and the strategy review of July 2021 ($p=\pBreakC$). The dates are tested one at a time, so this does not say which break matters; it says that the rule is not stable.
 
-\begin{table}[tbp]\centering\small
-\caption{Long-run response of the policy rate to inflation, partial-adjustment regression, standard errors in parentheses. The Taylor principle requires a value above one.}\label{tab:taylor}
-\input{tables/taylor}
-\end{table}
+The long-run response of the policy rate to projected inflation is well above one, as the Taylor principle requires: \lrProj{} (standard error \seProj) in the full sample and between \lrProjLo{} and \lrProjHi{} in three subsamples. For current inflation it is \lrCur{} (\seCur), not significantly above one. The lagged rate has a coefficient above 0.9 throughout, which makes these values sensitive, so they support the sign of the principle better than its size.
 
-The long-run response to projected inflation is well above one in every sample (Table~\ref{tab:taylor}). For current inflation the estimates are lower and none is significantly above one. The lagged rate has a coefficient above 0.9 in all regressions, which makes the long-run values sensitive, so they support the sign of the Taylor principle better than its size.
+In the forest, the response to projected inflation is not linear (\cref{fig:ale}). It is nearly flat up to 1.8\% and then rises around the target. The last segment, from 2.4 to 5.0\%, rests mainly on 2022 and 2023, so the figure cannot show whether the response levels off. Current inflation adds a little above 3\%, the change in unemployment nothing. The bands are wide: except at the lowest and highest values, they include zero.
 
-In the forest, the response to projected inflation is not linear (Figure~\ref{fig:ale}). It is nearly flat up to 1.8\% and then rises around the target. The last segment runs from 2.4 to 5.0\% and rests mainly on 2022 and 2023, so the figure cannot show whether the response levels off or keeps rising. Current inflation adds a little above 3\%, the change in unemployment nothing. The bands are wide: except at the lowest and highest values, they include zero.
-
-\begin{figure}[tbp]\centering
+\begin{figure}[!htb]\centering
 \includegraphics[width=\linewidth]{fig5_ale}
 \caption{Accumulated local effects on P(hike) $-$ P(cut), with 90\% block-bootstrap bands. The dashed line marks the kink of the threshold rule.}\label{fig:ale}
 \end{figure}
 
-\subsection{2022 and 2026: two energy shocks}
-Both years saw hikes after a rise in energy prices. In both, projected inflation is the largest contribution to the forest's tilt towards a hike, followed by current inflation and energy (Figure~\ref{fig:shocks}, left). Yet the inputs differ in size: the Council had projected inflation of 3.4 to 5.0\% in front of it when it hiked in 2022, and 2.3 to 2.7\% in 2026. Rules estimated up to December 2025 give the three hikes of 2026 probabilities of only \loHike{} to \hiHike\%, even with the Council's own projections. The projection rule implies \impliedTwentySix{} hikes for the year; three or more had a probability of \pTwentySix, or \pTwentySixBoot{} once the uncertainty of the estimates is included.
-
-\begin{figure}[tbp]\centering
-\includegraphics[width=\linewidth]{fig6_2022_vs_2026}
-\caption{Left: average Shapley contributions at meetings with a hike (random forest, full sample). Right: hike probability from the threshold rule estimated up to December 2025, against the projection the Council had.}\label{fig:shocks}
-\end{figure}
-
 \subsection{Is 2026 special?}\label{sec:years}
-It is tempting to conclude that the ECB reacted differently in 2026. The same exercise for every year since 2006, the first with an earlier hike in the sample, warns against it. In each year the projection rule is estimated on all earlier meetings, and the number of moves it implies is compared with the number decided (Figure~\ref{fig:years}). The rule is rejected at the 5\% level in \yearsRejected{} of \yearsAll{} years, and 2026 is not among them once cuts and hikes are tested together. The errors go both ways: in 2022 the rule implied \impliedTwentyTwo{} hikes and the ECB delivered \hikesTwentyTwo. The $p$-values treat meetings within a year as independent, which overstates significance, so they serve to compare years and not as exact tests.
+Both 2022 and 2026 saw hikes after a rise in energy prices, and in both projected inflation is the largest contribution to the forest's tilt towards a hike (average Shapley value \shapA{} and \shapB). Yet the Council had projected inflation of 3.4 to 5.0\% in front of it when it hiked in 2022, and 2.3 to 2.7\% in 2026. The projection rule estimated up to December 2025 implies \impliedTwentySix{} hikes for 2026; three or more had a probability of \pTwentySix, or \pTwentySixBoot{} once the uncertainty of the estimates is included.
 
-\begin{figure}[tbp]\centering
+It is tempting to conclude that the ECB reacted differently in 2026. The same exercise for every year since 2006, the first with an earlier hike in the sample, warns against it (\cref{fig:years}). The rule is rejected at the 5\% level in \yearsRejected{} of \yearsAll{} years, and 2026 is not among them once cuts and hikes are tested together. The $p$-values treat meetings within a year as independent, which overstates significance, so they serve to compare years and not as exact tests.
+
+\begin{figure}[!htb]\centering
 \includegraphics[width=0.95\linewidth]{fig7_rule_against_ecb}
 \caption{Hikes and cuts per year: decided (filled) and implied by the projection rule estimated on earlier years only (open).}\label{fig:years}
 \end{figure}
 
-\emph{What the models said in real time.} Table~\ref{tab:rt} shows the forecasts made before each decision of 2026. No model made a hike the most likely outcome of any meeting. In June the machine learning models gave it \mlLoJun{} to \mlHiJun\%. The June hike raised their probabilities afterwards, but not at the right meetings: they gave more weight to a hike in October (\mlLoOct{} to \mlHiOct\%), when the ECB held, than in September (\mlLoSep{} to \mlHiSep\%), when it hiked.
+\emph{What the models said in real time.} No model made a hike the most likely outcome of any meeting of 2026 (\cref{tab:rt}). After the June hike the machine learning models raised their probabilities, but not at the right meetings: they gave more weight to a hike in October (\mlLoOct{} to \mlHiOct\%), when the ECB held, than in September (\mlLoSep{} to \mlHiSep\%), when it hiked.
 
-\begin{table}[tbp]\centering\small
+\begin{table}[!htb]\centering\small
 \caption{Probability of a hike in per cent, forecast before each decision of 2026. Market: corrected yield-curve rule, post hoc.}\label{tab:rt}
 \input{tables/rt2026}
 \end{table}
 
-Investors were not surprised. According to the ECB's own accounts, markets had fully priced a hike before the meetings of June~\cite{ECBAccountJune2026} and September~\cite{ECBAccountSept2026}, and Reuters reported the same for December~\cite{Reuters2026}. The corrected market rule gave these hikes \mktJun, \mktSep{} and \mktDec\%. It is therefore a weak measure of what markets expect just before a meeting, and doing as well as this rule is not the same as doing as well as the market.
+Investors were not surprised. According to the ECB's own accounts, markets had fully priced a hike before the meetings of June~\cite{ECBAccountJune2026} and September~\cite{ECBAccountSept2026}, and Reuters reported the same for December~\cite{Reuters2026}. The corrected market rule gave these hikes \mktJun, \mktSep{} and \mktDec\%. It is a weak measure of what markets expect just before a meeting, and doing as well as this rule is not the same as doing as well as the market.
 
-\emph{One explanation for two years.} The projection rule wanted more hikes in 2022 than the ECB delivered, and fewer in 2026. A tougher ECB could explain 2026 but not the delay of 2022. Information that the rule does not contain can explain both. In 2022 the ECB had committed itself to a sequence: in June it announced the end of net asset purchases for 1 July and a first hike for the July meeting~\cite{ECBDecisionJune2022}. The rule knows nothing about asset purchases. Taking 2022 and 2023 together, it implies \impliedTwoYears{} hikes and the ECB delivered \hikesTwoYears: the number was about right, the timing was not (the rule for 2023 already uses the data of 2022). In December 2026 the Council justified the hike by the persistence of the energy shock and the wish to contain its pass-through, although it judged the effect on underlying inflation and wages to be limited so far~\cite{ECBDecisionDec2026}. A forecast of average inflation in one year does not measure that concern.
+\emph{One explanation for two years.} The projection rule wanted more hikes in 2022 than the ECB delivered (\impliedTwentyTwo{} against \hikesTwentyTwo), and fewer in 2026. A tougher ECB could explain 2026 but not the delay of 2022. Information that the rule does not contain can explain both. In June 2022 the ECB announced a sequence: net asset purchases would end on 1 July and a first hike would follow at the July meeting~\cite{ECBDecisionJune2022}. The rule knows nothing about asset purchases. Over 2022 and 2023 together it implies \impliedTwoYears{} hikes and the ECB delivered \hikesTwoYears: the number was about right, the timing was not. In December 2026 the Council justified the hike by the persistence of the energy shock and the wish to contain its pass-through~\cite{ECBDecisionDec2026}, a concern that a forecast of average inflation in one year does not measure.
 
-The projections have a further weakness as an input. Staff take the path of short-term interest rates from market expectations~\cite{ECBProjections2026}. If markets expect hikes, these hikes already lower projected inflation. A projection close to 2\% may then be the \emph{result} of the tightening that is expected, not a reason against it, and the rule will tend to be too low when hikes are priced in. This was not always so: the round of December 2005 assumed an unchanged short-term rate~\cite{ECBProjections2005}. The same number thus meant something different at the start of the sample.
+The projections have a further weakness as an input. Staff take the path of short-term interest rates from market expectations~\cite{ECBProjections2026}, so hikes that markets expect already lower projected inflation. A projection close to 2\% may then be the \emph{result} of the expected tightening, not a reason against it. The round of December 2005 still assumed an unchanged rate~\cite{ECBProjections2005}, so the same number meant something different at the start of the sample.
 
-\emph{What the data cannot decide.} Three hikes in eight meetings cannot separate ``the ECB became tougher'' from ``the rule was never right'', and a rule that is rejected in about half of all years is a poor instrument for dating a change. Better evidence would be projections computed for an unchanged interest rate, probabilities from overnight index swaps, or other central banks facing the same shock. Even then the statement would be predictive. The coefficients combine the ECB's response with everything that moves together with the projections, including the policy that is already expected.
+\emph{What the data cannot decide.} Three hikes in eight meetings cannot separate ``the ECB became tougher'' from ``the rule was never right'', and a rule that is rejected in about half of all years is a poor instrument for dating a change. Better evidence would be projections computed for an unchanged interest rate, or other central banks facing the same shock.
 
 \subsection{Limitations}
-The forecast sample contains few moves in few episodes, so the tests have little power: failing to reject is not evidence of equality. The market benchmark comes from government bonds, which carry scarcity premia, and it missed hikes that markets had fully priced (Section~\ref{sec:years}); overnight index swaps would be better but were not available. The comparison with ``the market'' is therefore probably too kind to all other models. The corrected market rule was defined after the first run. No forecast was fixed in public before the decision of 17 December 2026, so the forecasts for 2026 are retrospective, although each uses only earlier data. The systemic stress index and part of the sentiment data are latest-vintage values.
+With few moves in few episodes the tests have little power: failing to reject is not evidence of equality. The market benchmark comes from government bonds and missed hikes that markets had fully priced; overnight index swaps would be better but were not available, so the comparison with ``the market'' is probably too kind to all other models. The corrected market rule was defined after the first run. No forecast was fixed in public before the decision of 17 December 2026, so the forecasts for 2026 are retrospective, although each uses only earlier data. The systemic stress index and part of the sentiment data are latest-vintage values.
 
 \section{Conclusion}
-On this evidence, machine learning does not add reliable predictive information about ECB rate decisions beyond Taylor rules, staff projections and market prices. At the next meeting, boosting and the elastic net have lower scores than class frequencies and than all rules based on macroeconomic data. But none of these differences is significant, most of the gain was earned in 2022 and 2023, and boosting's lead over the elastic net is within the range that a change of the random seed produces. Over three months only the forest and boosting are still slightly ahead of class frequencies, and the yield-curve rule is better than both; over twelve months nothing beats class frequencies.
+On this evidence, machine learning does not add reliable predictive information about ECB rate decisions beyond Taylor rules, staff projections and market prices. At the next meeting, boosting and the elastic net have lower scores than class frequencies and than all rules based on macroeconomic data, but none of these differences is significant and most of the gain was earned in 2022 and 2023. Over three months a yield-curve rule is better, and over twelve months nothing beats class frequencies. The expectation stated at the outset was thus slightly too optimistic: even the classic Taylor rule is not beaten significantly.
 
-The expectation stated at the outset was thus slightly too optimistic: even the classic Taylor rule is not beaten significantly. What the evidence does support is that no fixed rule describes the ECB over the whole sample. It suggests, with wide bands, that projected inflation matters more for hikes than current inflation or unemployment, and that skill is earned during long hiking cycles. What it does not support is a ranking of the models, or the claim that the ECB changed its behaviour in 2026. The market comparison is also incomplete, since the yield-curve rule missed hikes that investors had fully priced. With swap prices, the case for machine learning would probably look weaker, not stronger.
+The evidence does support that no fixed rule describes the ECB over the whole sample. It does not support a ranking of the models, or the claim that the ECB changed its behaviour in 2026. With swap prices as the benchmark, the case for machine learning would probably look weaker, not stronger.
 
-The most useful extension is a panel of central banks. The binding constraint is not the flexibility of the models but the number of moves: \nMoves{} in 26 years, bunched in a few cycles. Another model would look at the same \nMoves{} moves again. Other central banks add new ones, and those that faced the same energy shocks in 2022 and 2026 would show whether the ECB's response was unusual. The gain has a limit, because rate cycles are correlated across countries, so that the number of independent episodes grows more slowly than the number of meetings.
+The most useful extension is a panel of central banks. The binding constraint is not the flexibility of the models but the number of moves: \nMoves{} in 26 years, bunched in a few cycles. Another model would look at the same moves again, while other central banks add new ones. The gain has a limit, because rate cycles are correlated across countries.
 
 \appendix
 \section{Declaration of tools used}
+\begin{sloppypar}
 \emph{Claude (Anthropic)} was used from 23 to 25 December 2026. It wrote the modules \texttt{config}, \texttt{meetings}, \texttt{projections}, \texttt{licensed}, \texttt{dataset}, \texttt{ordered}, \texttt{models}, \texttt{walkforward}, \texttt{scoring} and \texttt{reaction}, scripts 04 to 13 and the tests that go with them; proposed the changes listed in \texttt{docs/decisions.md}; checked the code and the draft against the action plan and the course requirements, and corrected the errors found; searched the web for the literature and the ECB documents cited; and drafted the text of all sections, including the abstract, the conclusion and this appendix. No code was copied from other repositories, articles or persons for these parts; published packages are used as intended.
+\end{sloppypar}
 
 \todo{required by sections 5 and 6}{Only you know this. Name every tool used for scripts 01 to 03 and their modules, for the project plan and for the recording, and state what you checked or changed yourself. An undeclared tool counts as misconduct.}
 
