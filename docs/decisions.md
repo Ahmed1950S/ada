@@ -32,7 +32,8 @@ Nothing in the registered part of src/config.py was edited.
 | Corrected market rules r6c and r6d | the registered market signal starts from the 3-month rate, which already contains the move priced for the next meeting | labelled post hoc; the registered rules stay in every table |
 | One correction, applied once to each curve | no search over alternatives | r6d does worse than r6c at 3 and 6 months; both are shown |
 | Part C uses the last round the Council had seen | meetings without new projections would otherwise be lost | stated in the text |
-| Comparison across years (script 12) | the 2026 result invited the claim that the ECB had changed; the same rule fails in 11 of 22 years | post hoc; it weakens the 2026 claim |
+| Comparison across years (script 12) | the 2026 result invited the claim that the ECB had changed; the same rule fails in 10 of 21 years | post hoc; it weakens the 2026 claim |
+| Script 12 starts in 2006, not 2005 (corrected 25 December) | the sample starts in 2001 and has no hike before December 2005, so the rule gave hikes probability zero and 2005 was rejected automatically | 10 of 21 years instead of 11 of 22; the estimate for 2006 still rests on one earlier hike in the sample |
 | Tables on public data only (`07_evaluate.py --public`) | the Euribor rules need licensed data, and dropping them from the common sample adds one meeting (193 instead of 192) | main tables; the Euribor result is quoted in one sentence |
 | Four-bank panel dropped | go/no-go date of 27 November passed; workbook macro data have no release dates | future work |
 | Package versions pinned | boosting forecasts change between scikit-learn 1.9 and 1.10 | README |

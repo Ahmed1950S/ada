@@ -136,7 +136,7 @@ The code is in Python 3.12, one numbered script per stage: 01--04 obtain the dat
 
 \emph{Tests.} The test suite checks, among other things, that corrupting all data after a meeting leaves its forecast unchanged, that the purge works, and that the December 2026 projections are not available for the December 2026 forecast.
 
-\emph{Reproducibility.} One variant with all models takes about three minutes on a desktop computer and about eight on two cores. Boosting depends on the \texttt{scikit-learn} version, so package versions are pinned.
+\emph{Reproducibility.} One variant with all models takes about three minutes on a desktop computer and about eight on two cores. All tables and figures are built from the saved forecasts. Repeating the headline forecasts reproduces every probability to within 0.001 except for boosting, which depends on the \texttt{scikit-learn} version and, even with the pinned versions, on the machine: a repeat on Linux moved its average RPS by at most 0.003 and changed no conclusion.
 
 \section{Results}\label{sec:results}
 \subsection{The forecasting race}
@@ -163,7 +163,7 @@ Table~\ref{tab:scores} gives the scores and Table~\ref{tab:dm} the main tests.
 \caption{Cumulative RPS of class frequencies minus that of each model. A rising line means the model is gaining. Gains come in short episodes.}\label{fig:gain}
 \end{figure}
 
-\emph{Where the gains come from.} Figure~\ref{fig:gain} shows that skill is earned in episodes. The years 2022 and 2023 account for \shareGb\% of the total next-meeting gain of boosting and \shareEnet\% of that of the elastic net. Figure~\ref{fig:realtime} shows how. Boosting gave almost no weight to a hike until December 2022, after three hikes, and then kept forecasting hikes after the last one. The threshold rule was early, because it reacts to the projections. The market rule anticipated July 2022 but not the 75 basis points of September: the 3-month AAA rate stood at the overnight rate on that day.
+\emph{Where the gains come from.} Figure~\ref{fig:gain} shows that skill is earned in episodes. The years 2022 and 2023 account for \shareGb\% of the total next-meeting gain of boosting and \shareEnet\% of that of the elastic net. Figure~\ref{fig:realtime} shows how. Boosting did not lean towards a hike until December 2022, after three hikes: before the October meeting it gave \gbHikeOct\% to a hike and \gbCutOct\% to a cut. It then kept forecasting hikes after the last one. The threshold rule was early, because it reacts to the projections. The market rule anticipated July 2022 but not the 75 basis points of September: the 3-month AAA rate stood at the overnight rate on that day.
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.95\linewidth]{fig4_real_time_2022_2026}
@@ -204,7 +204,7 @@ Both years saw hikes after a rise in energy prices. In both, projected inflation
 \end{figure}
 
 \subsection{Is 2026 special?}\label{sec:years}
-It is tempting to conclude that the ECB reacted differently in 2026. The same exercise for every year since 2005 warns against it. In each year the projection rule is estimated on all earlier meetings, and the number of moves it implies is compared with the number decided (Figure~\ref{fig:years}). The rule is rejected at the 5\% level in \yearsRejected{} of \yearsAll{} years, and 2026 is not among them once cuts and hikes are tested together. The errors go both ways: in 2022 the rule implied \impliedTwentyTwo{} hikes and the ECB delivered \hikesTwentyTwo. The $p$-values treat meetings within a year as independent, which overstates significance, so they serve to compare years and not as exact tests.
+It is tempting to conclude that the ECB reacted differently in 2026. The same exercise for every year since 2006, the first with an earlier hike in the sample, warns against it. In each year the projection rule is estimated on all earlier meetings, and the number of moves it implies is compared with the number decided (Figure~\ref{fig:years}). The rule is rejected at the 5\% level in \yearsRejected{} of \yearsAll{} years, and 2026 is not among them once cuts and hikes are tested together. The errors go both ways: in 2022 the rule implied \impliedTwentyTwo{} hikes and the ECB delivered \hikesTwentyTwo. The $p$-values treat meetings within a year as independent, which overstates significance, so they serve to compare years and not as exact tests.
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.95\linewidth]{fig7_rule_against_ecb}
@@ -221,7 +221,7 @@ The forecast sample contains few moves in few episodes, so the tests have little
 
 \appendix
 \section{Declaration of tools used}
-\emph{Claude (Anthropic)} was used on 23 and 24 December 2026. It wrote the modules \texttt{config}, \texttt{meetings}, \texttt{projections}, \texttt{licensed}, \texttt{dataset}, \texttt{ordered}, \texttt{models}, \texttt{walkforward}, \texttt{scoring} and \texttt{reaction}, scripts 04 to 13 and the tests that go with them; proposed the changes listed in \texttt{docs/decisions.md}; and drafted Sections~\ref{sec:method} to~\ref{sec:results} and this appendix. No code was copied from other repositories, articles or persons for these parts; published packages are used as intended.
+\emph{Claude (Anthropic)} was used from 23 to 25 December 2026. It wrote the modules \texttt{config}, \texttt{meetings}, \texttt{projections}, \texttt{licensed}, \texttt{dataset}, \texttt{ordered}, \texttt{models}, \texttt{walkforward}, \texttt{scoring} and \texttt{reaction}, scripts 04 to 13 and the tests that go with them; proposed the changes listed in \texttt{docs/decisions.md}; checked the code and the draft against the action plan and the course requirements, and corrected the errors found; and drafted Sections~\ref{sec:method} to~\ref{sec:results} and this appendix. No code was copied from other repositories, articles or persons for these parts; published packages are used as intended.
 
 \todo{required by sections 5 and 6}{Name every tool used for scripts 01 to 03 and their modules, for the action plan, for your own sections and for the recording. State what you checked or changed yourself. An undeclared tool counts as misconduct.}
 

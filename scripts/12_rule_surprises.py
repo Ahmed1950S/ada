@@ -33,7 +33,7 @@ spec = importlib.util.spec_from_file_location("part_c", ROOT / "scripts" / "09_r
 part_c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(part_c)
 
-FIRST_YEAR = 2005      # needs cuts, holds and hikes to be estimated: hikes start in 2005
+FIRST_YEAR = 2006      # the years BEFORE it must contain cuts, holds and hikes; the first hike in the sample is December 2005
 OUT = ROOT / "results" / "tables"
 
 

@@ -84,6 +84,9 @@ def scores():
     for m, key in (("ml_gb", "Gb"), ("ml_enet", "Enet")):
         d = L[C.BENCHMARK] - L[m]
         NUM[f"share{key}"] = f"{100 * d[d.index.year.isin([2022, 2023])].sum() / d.sum():.0f}"
+    f = pd.read_csv(ROOT / f"results/forecasts/{C.HEADLINE}.csv")
+    o = f[(f["model"] == "ml_gb") & (f["horizon"] == "next") & (f["decision_date"] == "2022-10-27")].iloc[0]
+    NUM.update(gbCutOct=f"{100 * o['p0']:.0f}", gbHikeOct=f"{100 * o['p2']:.0f}")
 
 
 def tests():

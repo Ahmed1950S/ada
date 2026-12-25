@@ -32,6 +32,11 @@ To repeat the forecasts themselves, run script 06 first (3 minutes per variant
 on a desktop computer, about 8 on two cores; see chunk 6). To repeat the
 downloads, run scripts 01 to 05; this replaces the data by today's versions.
 
+Repeating script 06 for the headline variant gives the saved probabilities again
+to within 0.001 for every model except gradient boosting. Even with the pinned
+versions, boosting differs between machines: a repeat on Linux moved its average RPS by at most 0.003 (6 months)
+and changed no conclusion. The paper uses the saved forecasts.
+
 Which choices were fixed before the first run, and what changed afterwards:
 `src/config.py` and `docs/decisions.md`. Tools used: `docs/ai_use.md`.
 

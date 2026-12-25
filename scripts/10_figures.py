@@ -176,7 +176,7 @@ def rule_against_ecb():
         ax.set_ylim(-0.7, 1.15 * t[[what, f"{what}_implied"]].max().max())
         ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4, integer=True))
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.24), ncol=2)
-    axes[1].set_xticks(range(2005, 2027, 3))
+    axes[1].set_xticks(range(2006, 2027, 4))
     fig.tight_layout()
     save(fig, "fig7_rule_against_ecb")
 
