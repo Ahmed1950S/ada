@@ -38,7 +38,7 @@ The ECB sets its policy rate on dates that are known in advance, and the outcome
 
 Such an exercise is easy to get wrong, because data are revised: a rule that looks accurate on today's figures may rely on numbers that nobody had on the day~\cite{Orphanides2001}. The ECB adds a trap of its own. Its staff projections are published on the day of the decision, so a forecast made before the meeting may only use the previous round. This paper therefore rebuilds what was public before each of \nAll{} decisions since 2001 and forecasts whether the ECB cuts, holds or hikes, at the next meeting and over 3, 6 and 12 months. Five rules based on an ordered probit compete with an elastic net, a random forest and gradient boosting. A second part asks what the models say about how the ECB responds.
 
-The results are mostly negative. At the next meeting no model is significantly better than another, at three months a yield-curve rule is best, and at twelve months class frequencies win. This does not show that the models are equally good, because the sample has only \nCuts{} cuts and \nHikes{} hikes after 2006. The yield-curve rule is also an imperfect stand-in for market expectations, as \cref{sec:years} shows, and the reaction functions describe what predicts decisions, not what causes them.
+The results are mostly negative. At the next meeting no model is significantly better than another, at three months a yield-curve rule is best, and at twelve months class frequencies win. This does not show that the models are equally good, because the sample has only \nCuts{} cuts and \nHikes{} hikes after 2006. The yield-curve rule is also an imperfect stand-in for market expectations, as Section~6.4 shows, and the reaction functions describe what predicts decisions, not what causes them.
 
 \section{Research question and literature}
 The research question is: does machine learning add predictive information about ECB rate decisions beyond Taylor rules, staff projections and market prices, using only what was public before each meeting? The answer expected before the first run was that it would beat the classic Taylor rule, add little once staff projections and a simple non-linearity are included, and not beat the market.
@@ -51,7 +51,7 @@ Among flexible models, Marozzi~\cite{Marozzi2021} nowcasts ECB decisions between
 \subsection{Target}
 The unit of observation is one monetary policy decision of the Governing Council. The target is the class $y_t\in\{\text{cut},\text{hold},\text{hike}\}$, given by the sign of the change in the policy rate decided at meeting $t$ or, for horizons of 3, 6 and 12 months, of the cumulative change decided from meeting $t$ up to that horizon.
 
-Which rate is ``the'' policy rate is not obvious. On 8 October 2008 the ECB cut its main refinancing rate by 50 basis points but left the deposit facility rate unchanged, so a target based on the deposit rate records this emergency cut as a hold. The headline target is therefore the \emph{operative} rate: the main refinancing rate up to and including that decision, the deposit facility rate afterwards. \Cref{sec:robust} gives results for the deposit rate throughout.
+Which rate is ``the'' policy rate is not obvious. On 8 October 2008 the ECB cut its main refinancing rate by 50 basis points but left the deposit facility rate unchanged, so a target based on the deposit rate records this emergency cut as a hold. The headline target is therefore the \emph{operative} rate: the main refinancing rate up to and including that decision, the deposit facility rate afterwards. Section~6.2 gives results for the deposit rate throughout.
 
 \subsection{Linear benchmarks}
 All rules share the ordered probit
@@ -87,14 +87,14 @@ It is proper, so reporting one's true probabilities is optimal~\cite{GneitingRaf
 Scores are compared with the test of Diebold and Mariano~\cite{DieboldMariano1995}. In a simulation with samples of our size, the usual Newey--West standard errors reject a true null hypothesis in \nwLo--\nwHi\% of cases at a nominal 5\% as soon as forecasts overlap or losses are persistent. The equal-weighted cosine estimator of Lazarus et al.~\cite{Lazarus2018} rejects in \ewcLo--\ewcHi\% and is used instead. The Model Confidence Set~\cite{Hansen2011} complements the pairwise tests.
 
 \subsection{Reading the reaction function}
-The second part asks how the ECB responds, not how well it can be forecast. It therefore uses the projections that the Council had on the table, including those presented at the meeting itself. Breaks in \cref{eq:probit} are tested with likelihood ratios at three dates fixed in advance, with $p$-values from a parametric bootstrap, because there are few moves on either side. An ordered probit identifies slopes only up to scale, so the Taylor principle is checked with a partial-adjustment regression of the rate on its lag, inflation and slack. The random forest is read with accumulated local effects~\cite{ApleyZhu2020}, which avoid impossible combinations of correlated inputs, and with exact Shapley values~\cite{LundbergLee2017} for seven groups of variables.
+The second part asks how the ECB responds, not how well it can be forecast. It therefore uses the projections that the Council had on the table, including those presented at the meeting itself. Breaks in equation~(3.1) are tested with likelihood ratios at three dates fixed in advance, with $p$-values from a parametric bootstrap, because there are few moves on either side. An ordered probit identifies slopes only up to scale, so the Taylor principle is checked with a partial-adjustment regression of the rate on its lag, inflation and slack. The random forest is read with accumulated local effects~\cite{ApleyZhu2020}, which avoid impossible combinations of correlated inputs, and with exact Shapley values~\cite{LundbergLee2017} for seven groups of variables.
 
 \section{Data}\label{sec:data}
 \subsection{Sources and real-time rules}
 \Cref{tab:data} lists the sources. The sample starts in January 2001, when the real-time database begins. Rate changes are published by effective date; each was assigned to the latest decision before it.
 
 \begin{table}[!htb]\centering\small
-\caption{Data sources of all results in the tables and figures. They are public and included in the repository. One check quoted in \cref{sec:results} uses Euribor rates from LSEG, which may not be redistributed.}\label{tab:data}
+\caption{Data sources of all results in the tables and figures. They are public and included in the repository. One check quoted in Section~6 uses Euribor rates from LSEG, which may not be redistributed.}\label{tab:data}
 \begin{tabular}{p{0.34\linewidth}p{0.24\linewidth}p{0.32\linewidth}}
 \toprule
 Data & Source & Known at meeting $t$\\\midrule
@@ -131,7 +131,7 @@ The following steps change values or drop observations.
 \section{Implementation}\label{sec:impl}
 The code is in Python 3.12, one numbered script per stage, with shared functions in \texttt{src/}. The ordered probit and logit are written from scratch as one class with analytic gradients; without a penalty its slopes agree with \texttt{statsmodels} to within 0.005. Trees come from \texttt{scikit-learn}, the Model Confidence Set from \texttt{arch}.
 
-\emph{Pre-registration.} Features, class limits, tuning grids and scoring code were committed before the first run on real outcomes (commit \texttt{c8c0888}). Three things changed afterwards and are listed in \texttt{docs/decisions.md}: the operative rate, a registered variant, became the headline; the market rule was corrected; and the comparison across years in \cref{sec:years} was added.
+\emph{Pre-registration.} Features, class limits, tuning grids and scoring code were committed before the first run on real outcomes (commit \texttt{c8c0888}). Three things changed afterwards and are listed in \texttt{docs/decisions.md}: the operative rate, a registered variant, became the headline; the market rule was corrected; and the comparison across years in Section~6.4 was added.
 
 \emph{Tests and reproducibility.} The test suite checks, among other things, that corrupting all data after a meeting leaves its forecast unchanged and that the purge works. One variant with all models takes about three minutes on a desktop computer. All tables and figures are built from the saved forecasts. Repeating the headline forecasts reproduces every probability to within 0.001 except for boosting, which depends on the machine even with pinned package versions: a repeat on Linux moved its average RPS by at most 0.003 and changed no conclusion.
 

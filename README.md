@@ -4,8 +4,8 @@ Can machine learning forecast ECB rate decisions better than Taylor rules, staff
 projections and market prices, using only what was public before each meeting?
 277 decisions since 2001, 193 real-time forecasts from 2007 to 2026.
 
-- Paper: `paper.pdf`
-- Recording: LINK TO ADD
+- Paper: [paper/Taylor_rules__machine_learning_and_the_ECB__forecasting_rate_decisions_in_real_time.pdf](paper/Taylor_rules__machine_learning_and_the_ECB__forecasting_rate_decisions_in_real_time.pdf)
+- Recording: <https://youtu.be/YW5gXvnD01U>
 
 ## Rebuild the paper's results
 
@@ -84,6 +84,7 @@ Script 02 can also download AMECO output-gap vintages, which are stored in
     src/                  functions shared by the scripts
     scripts/              one script per stage, numbered
     tests/                offline tests
+    paper/                the paper as PDF, its LaTeX source and tables
     docs/decisions.md     choices, reasons, and what was added after the first run
     docs/licensed_data.md licensed series and what depends on them
     docs/ai_use.md        tools used
